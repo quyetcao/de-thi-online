@@ -1,177 +1,63 @@
-// import { Routes, Route, Navigate } from 'react-router-dom'
-// import HeaderListDS from '../component/page/listdsnganh/headerlistds'
-// import HeaderListBacHoc from '../component/page/bachoc/headerbachoc'
-// import HomePage from '../component/page/trangchu/pagehome'
-// import ListDeThiTheoBacHoc from '../component/page/dethi/listdsdethi'
-// import NotFound from '../component/page/notfound/notfound'
-// import Login from '../component/page/user/login'
-// import Register from '../component/page/user/register'
+import { Routes, Route, Navigate } from "react-router-dom";
 
-// import { useAuth } from '../context/AuthContext'
-// import AdminDashboard from '../component/admin/AdminDashboard'
-// import Profile from '../component/page/user/Profile'
+import HeaderListDS from "../component/page/listdsnganh/headerlistds";
+import HeaderListBacHoc from "../component/page/bachoc/headerbachoc";
+import HomePage from "../component/page/trangchu/pagehome";
+import ListDeThiTheoBacHoc from "../component/page/dethi/listdsdethi";
+import NotFound from "../component/page/notfound/notfound";
+import Login from "../component/page/user/login";
+import Register from "../component/page/user/register";
+import Profile from "../component/page/user/Profile";
 
-// import ExamDetail from '../component/page/dethi/examDetail'
-// import ExamTaking from '../component/page/dethi/ExamTaking'
+import ExamDetail from "../component/page/dethi/examDetail";
+import ExamTaking from "../component/page/dethi/ExamTaking";
 
-// function ProtectedRoute({ children }) {
-//   const { isAuthenticated } = useAuth()
-
-//   if (!isAuthenticated) {
-//     return <Navigate to="/login" replace />
-//   }
-
-//   return children
-// }
-
-// function AdminRoute({ children }) {
-//   const { user, isAuthenticated } = useAuth()
-
-//   if (!isAuthenticated) {
-//     return <Navigate to="/login" replace />
-//   }
-
-//   if (user?.role !== 'admin') {
-//     return <Navigate to="/" replace />
-//   }
-
-//   return children
-// }
-
-
-// export default function AppRoutes() {
-//   return (
-//     <Routes>
-//       <Route path="/ho-so" element={<Profile />} />
-//        <Route
-//         path="/"
-//         element={<HomePage />}
-//       />
-//         <Route
-//         path="/nganh-hoc"
-//         element={<HeaderListDS />}
-//       />
-//             <Route
-//         path="/bac-hoc/:sectorId"
-//         element={<HeaderListBacHoc />}
-//       />
-//       <Route
-//         path="/danh-sach-dt/:levelId"
-//         element={
-//        <ProtectedRoute>
-//         <ListDeThiTheoBacHoc />
-//         </ProtectedRoute>
-//    }
-//       />
-//       <Route
-//   path="/de-thi/:id"
-//   element={
-//     <ProtectedRoute>
-//       <ExamDetail />
-//     </ProtectedRoute>
-//   }
-// />
-// <Route
-//   path="/lam-bai/:attemptId"
-//   element={
-//     <ProtectedRoute>
-//       <ExamTaking />
-//     </ProtectedRoute>
-//   }
-// />
-//        <Route
-//     path="*"
-//     element={<NotFound />}
-//   />
-//       {/* <Route
-//         path="/danh-sach-de-thi"
-//         element={<ExamListPage />}
-//       />
-
-//       <Route
-//         path="/de-thi/:id"
-//         element={<ExamDetailPage />}
-//       /> */}
-
-//        <Route
-//         path="/login"
-//         element={<Login />}
-//       />
-//        <Route
-//         path="/register"
-//         element={<Register />}
-//       />
-
-//        <Route
-//         path="/admin"
-//         element={
-//           <AdminRoute>
-//             <AdminDashboard />
-//           </AdminRoute>
-//         }
-//       />
-//     </Routes>
-//   )
-// }
-
-
-import { Routes, Route, Navigate } from 'react-router-dom'
-
-import HeaderListDS from '../component/page/listdsnganh/headerlistds'
-import HeaderListBacHoc from '../component/page/bachoc/headerbachoc'
-import HomePage from '../component/page/trangchu/pagehome'
-import ListDeThiTheoBacHoc from '../component/page/dethi/listdsdethi'
-import NotFound from '../component/page/notfound/notfound'
-import Login from '../component/page/user/login'
-import Register from '../component/page/user/register'
-import Profile from '../component/page/user/Profile'
-
-import ExamDetail from '../component/page/dethi/examDetail'
-import ExamTaking from '../component/page/dethi/ExamTaking'
-
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from "../context/AuthContext";
 
 // Admin components
-import AdminLayout from '../component/admin/layout/AdminLayout'
-import Dashboard from '../component/admin/dashboard/Dashboard'
-import AdminSection from '../component/admin/AdminSection'
+import AdminLayout from "../component/admin/layout/AdminLayout";
+import Dashboard from "../component/admin/dashboard/Dashboard";
+import AdminSection from "../component/admin/AdminSection";
+import ExamManagement from "../component/admin/page/exams/ExamManagement";
+import LevelManagement from "../component/admin/page/levels/LevelManagement";
+import UserManagement from "../component/admin/page/users/UserManagement";
 
+// Kiểm tra đăng nhập
 function ProtectedRoute({ children }) {
-  const { isAuthenticated } = useAuth()
+  const { isAuthenticated } = useAuth();
 
   if (!isAuthenticated) {
-    return <Navigate to="/login" replace />
+    return <Navigate to="/login" replace />;
   }
 
-  return children
+  return children;
 }
 
+// Kiểm tra quyền Admin
 function AdminRoute({ children }) {
-  const { user, isAuthenticated } = useAuth()
+  const { user, isAuthenticated } = useAuth();
 
   if (!isAuthenticated) {
-    return <Navigate to="/login" replace />
+    return <Navigate to="/login" replace />;
   }
 
-  if (user?.role !== 'admin') {
-    return <Navigate to="/" replace />
+  if (user?.role !== "admin") {
+    return <Navigate to="/" replace />;
   }
 
-  return children
+  return children;
 }
 
 export default function AppRoutes() {
   return (
     <Routes>
-      {/* Trang người dùng */}
+      {/* ================= TRANG NGƯỜI DÙNG ================= */}
+
       <Route path="/" element={<HomePage />} />
 
       <Route path="/nganh-hoc" element={<HeaderListDS />} />
 
-      <Route
-        path="/bac-hoc/:sectorId"
-        element={<HeaderListBacHoc />}
-      />
+      <Route path="/bac-hoc/:sectorId" element={<HeaderListBacHoc />} />
 
       <Route
         path="/danh-sach-dt/:levelId"
@@ -212,7 +98,8 @@ export default function AppRoutes() {
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
 
-      {/* Khu vực quản trị */}
+      {/* ================= KHU VỰC QUẢN TRỊ ================= */}
+
       <Route
         path="/admin"
         element={
@@ -221,8 +108,10 @@ export default function AppRoutes() {
           </AdminRoute>
         }
       >
+        {/* Dashboard */}
         <Route index element={<Dashboard />} />
 
+        {/* Quản lý chung */}
         <Route
           path="general"
           element={
@@ -233,6 +122,7 @@ export default function AppRoutes() {
           }
         />
 
+        {/* Quản lý banner */}
         <Route
           path="banners"
           element={
@@ -243,16 +133,10 @@ export default function AppRoutes() {
           }
         />
 
-        <Route
-          path="users"
-          element={
-            <AdminSection
-              title="Quản lý người dùng"
-              description="Quản lý tài khoản và thông tin người dùng"
-            />
-          }
-        />
+        {/* Quản lý người dùng */}
+        <Route path="users" element={<UserManagement />} />
 
+        {/* Quản lý bài viết */}
         <Route
           path="posts"
           element={
@@ -263,6 +147,7 @@ export default function AppRoutes() {
           }
         />
 
+        {/* Quản lý ngành học */}
         <Route
           path="sectors"
           element={
@@ -273,26 +158,46 @@ export default function AppRoutes() {
           }
         />
 
+        {/* Quản lý bậc học */}
+        <Route path="levels" element={<LevelManagement />} />
+
+        {/* Quản lý đề thi */}
+        <Route path="exams" element={<ExamManagement />} />
+
+        {/* Tạo đề thi */}
         <Route
-          path="levels"
+          path="exams/create"
           element={
             <AdminSection
-              title="Quản lý bậc học"
-              description="Quản lý các bậc học thuộc từng ngành"
+              title="Tạo đề thi mới"
+              description="Thiết lập thông tin và cấu hình đề thi"
             />
           }
         />
 
+        {/* Chỉnh sửa đề thi */}
         <Route
-          path="exams"
+          path="exams/edit/:id"
           element={
             <AdminSection
-              title="Quản lý đề thi"
-              description="Quản lý đề thi và ngân hàng câu hỏi"
+              title="Chỉnh sửa đề thi"
+              description="Cập nhật thông tin đề thi"
             />
           }
         />
 
+        {/* Quản lý câu hỏi */}
+        <Route
+          path="exams/:examId/questions"
+          element={
+            <AdminSection
+              title="Quản lý câu hỏi"
+              description="Quản lý ngân hàng câu hỏi của đề thi"
+            />
+          }
+        />
+
+        {/* Quản lý điểm */}
         <Route
           path="scores"
           element={
@@ -304,7 +209,9 @@ export default function AppRoutes() {
         />
       </Route>
 
+      {/* ================= TRANG KHÔNG TÌM THẤY ================= */}
+
       <Route path="*" element={<NotFound />} />
     </Routes>
-  )
+  );
 }

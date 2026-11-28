@@ -32,3 +32,35 @@ export async function getInfoAllExamByUserID() {
 
   return result.data
 }
+
+
+
+export async function getAllUser() {
+  const token = getToken()
+
+  if (!token) {
+    throw new Error('Bạn cần có quyền truy cập')
+  }
+
+  const response = await fetch(   
+    `${API_URL}/api/listuser`,
+    {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  )
+
+  if (!response.ok) {
+    throw new Error('Không thể lấy lịch sử thi')
+  }
+
+  const result = await response.json()
+
+  if (!result.success) {
+    throw new Error('Backend trả về dữ liệu không thành công')
+  }
+
+  return result.data
+}

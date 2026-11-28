@@ -139,9 +139,15 @@ export default async function authService(fastify) {
       token,
     }
   }
+  // tạo service cho getalluser 
+    const getAllUser = async () => {
+    const sectors = await fastify.authRepository.getAllUser()
 
+    return sectors
+  }
   return {
     register,
     login,
+    getAllUser,
   }
 }

@@ -40,8 +40,8 @@ export default function HeaderListBacHoc() {
     (state) => state.levels
   )
 
-  console.log('Redux state:', useSelector((state) => state.levels))
-console.log('Sector ID:', sectorId)
+//   console.log('Redux state:', useSelector((state) => state.levels))
+// console.log('Sector ID:', sectorId)
 
   // 3. Khi sectorId thay đổi, lấy lại bậc học của ngành tương ứng
   useEffect(() => {

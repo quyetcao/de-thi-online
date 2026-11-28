@@ -122,7 +122,7 @@ export default function HomePage() {
       whiteSpace: "nowrap",
     }}
   >
-    Tin Tức Nổi Bậc!
+    Tin Tức Nổi Bật!
   </Typography>
 </Box>
 <NewsGallery></NewsGallery>
@@ -207,7 +207,7 @@ export default function HomePage() {
       whiteSpace: "nowrap",
     }}
   >
-    Hình ảnh sinh hoạt nổi bậc!
+    Hình ảnh sinh hoạt nổi bật!
   </Typography>
 </Box>
 <CustomImageList></CustomImageList>

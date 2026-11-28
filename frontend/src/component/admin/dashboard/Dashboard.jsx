@@ -43,31 +43,106 @@ const statistics = [
 
 export default function Dashboard() {
   return (
-    <Box>
-      <Typography variant="h5" fontWeight={800}>
-        Dashboard
-      </Typography>
+    <Box
+      sx={{
+        width: '100%',
+        minWidth: 0,
+        overflow: 'hidden',
+      }}
+    >
+      {/* TIÊU ĐỀ */}
+      <Box sx={{ mb: { xs: 2, sm: 3 } }}>
+        <Typography
+          variant="h5"
+          fontWeight={800}
+          sx={{
+            fontSize: {
+              xs: '1.25rem',
+              sm: '1.5rem',
+            },
+          }}
+        >
+          Dashboard
+        </Typography>
 
-      <Typography color="text.secondary" mb={3}>
-        Tổng quan hoạt động hệ thống QUẢN LÝ WEB GĐPT MỸ LỢI 
-      </Typography>
+        <Typography
+          color="text.secondary"
+          sx={{
+            mt: 0.5,
+            fontSize: {
+              xs: 12,
+              sm: 14,
+            },
+          }}
+        >
+          Tổng quan hoạt động hệ thống QUẢN LÝ WEB GĐPT MỸ LỢI
+        </Typography>
+      </Box>
 
-      <Grid container spacing={2}>
+      {/* THỐNG KÊ */}
+      <Grid container spacing={{ xs: 1.5, sm: 2, md: 2.5 }}>
         {statistics.map((item, index) => (
-          <Grid item xs={12} sm={6} lg={3} key={index}>
-            <Card sx={{ borderRadius: 3, boxShadow: '0 2px 12px #00000008' }}>
-              <CardContent>
+          <Grid
+            key={index}
+            size={{
+              xs: 12,
+              sm: 6,
+              md: 6,
+              lg: 3,
+            }}
+          >
+            <Card
+              sx={{
+                height: '100%',
+                borderRadius: { xs: 2, sm: 3 },
+                boxShadow: '0 2px 12px #00000008',
+                border: '1px solid #f0f0f0',
+                transition: '0.2s',
+                '&:hover': {
+                  transform: 'translateY(-3px)',
+                  boxShadow: '0 5px 18px #00000012',
+                },
+              }}
+            >
+              <CardContent
+                sx={{
+                  p: { xs: 2, sm: 2.5 },
+                  '&:last-child': {
+                    pb: { xs: 2, sm: 2.5 },
+                  },
+                }}
+              >
                 <Box
                   display="flex"
                   justifyContent="space-between"
                   alignItems="center"
+                  gap={1}
                 >
-                  <Box>
-                    <Typography color="text.secondary" fontSize={14}>
+                  <Box sx={{ minWidth: 0 }}>
+                    <Typography
+                      color="text.secondary"
+                      sx={{
+                        fontSize: {
+                          xs: 12,
+                          sm: 13,
+                          md: 14,
+                        },
+                      }}
+                    >
                       {item.title}
                     </Typography>
 
-                    <Typography variant="h4" fontWeight={800} mt={1}>
+                    <Typography
+                      fontWeight={800}
+                      mt={1}
+                      sx={{
+                        fontSize: {
+                          xs: '1.6rem',
+                          sm: '1.8rem',
+                          md: '2rem',
+                        },
+                      }}
+                    >
                       {item.value}
                     </Typography>
                   </Box>
@@ -76,9 +151,19 @@ export default function Dashboard() {
                     sx={{
                       bgcolor: `${item.color}18`,
                       color: item.color,
-                      p: 1.5,
+                      p: {
+                        xs: 1.2,
+                        sm: 1.5,
+                      },
                       borderRadius: 2,
                       display: 'flex',
+                      flexShrink: 0,
+                      '& svg': {
+                        fontSize: {
+                          xs: 24,
+                          sm: 28,
+                        },
+                      },
                     }}
                   >
                     {item.icon}
@@ -90,13 +175,45 @@ export default function Dashboard() {
         ))}
       </Grid>
 
-      <Card sx={{ mt: 3, borderRadius: 3 }}>
-        <CardContent>
-          <Typography fontWeight={700} mb={1}>
+      {/* THÔNG TIN CHÀO MỪNG */}
+      <Card
+        sx={{
+          mt: { xs: 2, sm: 3 },
+          borderRadius: { xs: 2, sm: 3 },
+          boxShadow: '0 2px 12px #00000008',
+        }}
+      >
+        <CardContent
+          sx={{
+            p: { xs: 2, sm: 3 },
+            '&:last-child': {
+              pb: { xs: 2, sm: 3 },
+            },
+          }}
+        >
+          <Typography
+            fontWeight={700}
+            sx={{
+              fontSize: {
+                xs: 15,
+                sm: 17,
+              },
+              mb: 1,
+            }}
+          >
             Chào mừng đến với hệ thống quản trị
           </Typography>
 
-          <Typography color="text.secondary">
+          <Typography
+            color="text.secondary"
+            sx={{
+              fontSize: {
+                xs: 13,
+                sm: 14,
+              },
+              lineHeight: 1.8,
+            }}
+          >
             Tại đây, quản trị viên có thể quản lý người dùng,
             ngành học, bậc học, đề thi, bài viết và kết quả thi.
           </Typography>
