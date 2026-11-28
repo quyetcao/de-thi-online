@@ -46,16 +46,18 @@ export default function Header() {
             sx={{
               justifyContent: "center",
               alignItems: "center",
+              display: {
+                xs: "none",
+                md: "flex",
+              },
             }}
           >
-            <Grid item xs={4}>
-              <LocationOnIcon
-                sx={{
-                  color: "#E68216",
-                  fontSize: "18px",
-                }}
-              />
-            </Grid>
+            <LocationOnIcon
+              sx={{
+                color: "#E68216",
+                fontSize: "18px",
+              }}
+            />
             <Grid
               item
               xs={4}
@@ -80,16 +82,18 @@ export default function Header() {
             sx={{
               justifyContent: "center",
               alignItems: "center",
+              display: {
+                xs: "none",
+                md: "flex",
+              },
             }}
           >
-            <Grid item xs={4}>
-              <PhoneAndroidIcon
-                sx={{
-                  color: "#E68216",
-                  fontSize: "18px",
-                }}
-              />
-            </Grid>
+            <PhoneAndroidIcon
+              sx={{
+                color: "#E68216",
+                fontSize: "18px",
+              }}
+            />
             <Grid
               item
               xs={4}
@@ -191,7 +195,7 @@ export default function Header() {
                     }}
                   >
                     <Link href="/tai-lieu-tu-hoc" underline="none">
-                      Tài Liệu Tu Học
+                      Tài Liệu
                     </Link>
                   </Typography>
                   <Typography
@@ -242,11 +246,13 @@ export default function Header() {
                     }}
                   >
                     <Link href="/hinh-anh" underline="none">
-                      Hình Ảnh SH
+                      Hình Ảnh 
                     </Link>
                   </Typography>
-
-                  <Box sx={{ display: "flex", alignItems: "center", gap: 1}}>
+                </Box>
+              </Grid>
+            </Box>
+            <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
                     {user ? (
                       <>
                         <Typography sx={{ fontFamily: "Oswald, sans-serif" }}>
@@ -277,35 +283,53 @@ export default function Header() {
                       </Link>
                     )}
                   </Box>
-                </Box>
-              </Grid>
-            </Box>
+          </Box>
+
+
+          <Box
+            sx={{
+              bgcolor: "#FFFFFF",
+              display: { xs: "flex", md: "none" },
+              justifyContent:'center'
+            }}
+          >
           </Box>
 
           <Box
             sx={{
               bgcolor: "#FFFFFF",
               display: { xs: "flex", md: "none" },
-              justifyItems: "center",
-              justifyContent: "space-evenly",
+              justifyContent: "space-between",
               alignItems: "center",
+              position: "relative",
+              height: "60px",
             }}
           >
-            <Box sx={{ flex: 1 }}>
+            <Box sx={{ zIndex: 2 }}>
               <IconButton onClick={() => setOpen(true)}>
                 <MenuIcon />
               </IconButton>
             </Box>
-            <Box sx={{ flex: 9, display: "flex", justifyContent: "center" }}>
-              {" "}
-              <div className="logo">
-                <img
-                  srcSet="/images/logo.png 200w, /images/logo.png 2000w"
-                  sizes="(max-width: 600px) 400px, 600px"
-                  src="/images/logo.png"
-                  alt="Logo"
-                />
-              </div>
+            <Box
+              sx={{
+                position: "absolute",
+                left: "50%",
+                transform: "translateX(-50%)",
+                display: "flex",
+                justifyContent: "center",
+                alignItems: "center",
+              }}
+            >
+              <Box
+                component="img"
+                src="/images/logo.png"
+                alt="Logo"
+                sx={{
+                  width: "auto",
+                  height: "80px",
+                  objectFit: "contain",
+                }}
+              />
             </Box>
           </Box>
         </Box>

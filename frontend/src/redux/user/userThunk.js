@@ -1,5 +1,5 @@
 import { createAsyncThunk } from '@reduxjs/toolkit'
-import { getInfoAllExamByUserID } from '../../services/userApi'
+import { getAllUser, getInfoAllExamByUserID } from '../../services/userApi'
 
 export const fetchExamHistory = createAsyncThunk(
   'users/fetchExamHistory',
@@ -11,6 +11,21 @@ export const fetchExamHistory = createAsyncThunk(
     } catch (error) {
       return rejectWithValue(
         error.message || 'Không thể lấy lịch sử thi'
+      )
+    }
+  }
+)
+
+export const fetchAllUser = createAsyncThunk(
+  'users/fetchAllUser',
+  async (_, { rejectWithValue }) => {
+    try {
+      const listUserAll = await getAllUser()
+
+      return listUserAll
+    } catch (error) {
+      return rejectWithValue(
+        error.message || 'Không thể lấy toàn bộ người dùng'
       )
     }
   }

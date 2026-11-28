@@ -65,9 +65,28 @@ export default async function authRepository(fastify) {
     return result.rows[0];
   };
 
+
+  const getAllUser = async () => {
+    const result = await fastify.db.query(`
+      SELECT 
+        id,
+        username,
+        email,
+        full_name,
+        role,
+        created_at
+      FROM users
+      ORDER BY id ASC
+    `)
+
+    return result.rows
+  }
+
   return {
     findUserByUsernameOrEmail,
     findExistingUser,
     createUser,
+    getAllUser,
   };
 }
+

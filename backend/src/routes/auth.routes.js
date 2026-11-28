@@ -92,5 +92,17 @@ export default async function authRoutes(fastify) {
       }
     }
   )
+  // =================================
+  // API Lấy danh sách User
+  // =================================
+
+  fastify.get('/api/listuser', async (request, reply) => {
+    const users = await fastify.authService.getAllUser()
+    return reply.send({
+      success: true,
+      data: users,
+    })
+  })
 
 }
+
