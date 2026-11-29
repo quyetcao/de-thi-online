@@ -43,7 +43,7 @@ export default function AdminHeader() {
           </Box>
 
           <Avatar sx={{ bgcolor: '#3659C9' }}>
-            A
+            AD
           </Avatar>
         </Box>
       </Toolbar>

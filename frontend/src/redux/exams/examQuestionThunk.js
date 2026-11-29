@@ -3,7 +3,6 @@ import { createAsyncThunk } from '@reduxjs/toolkit'
 export const fetchExamQuestions = createAsyncThunk(
   'examQuestion/fetchExamQuestions',
   async (id, { rejectWithValue }) => {
-      console.log("alo", id)
     try {
       const response = await fetch(
         `${import.meta.env.VITE_API_URL}/api/exams/${id}/questions`
