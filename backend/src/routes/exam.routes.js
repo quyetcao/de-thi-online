@@ -102,4 +102,373 @@ fastify.get('/api/exams/:id/questions', async (request, reply) => {
     },
   }
 })
+
+//////////////////////////////ADMIN/////////////////////////////////
+// Admin: Lấy câu hỏi và đáp án đúng theo ID đề thi
+fastify.get(
+  '/api/admin/exams/:id/questions',
+  {
+    preHandler: [
+      fastify.authenticate,
+      fastify.authorizeRoles('admin'),
+    ],
+  },
+  async (request, reply) => {
+    const examId = Number(request.params.id);
+
+    if (!Number.isInteger(examId) || examId <= 0) {
+      return reply.code(400).send({
+        success: false,
+        message: 'ID đề thi không hợp lệ',
+      });
+    }
+
+    const exam = await fastify.examService.getExamById(examId);
+
+    if (!exam) {
+      return reply.code(404).send({
+        success: false,
+        message: 'Không tìm thấy đề thi',
+      });
+    }
+
+    const questions =
+      await fastify.examService
+        .getQuestionsWithCorrectAnswersByExamId(examId);
+
+    return {
+      success: true,
+      data: {
+        exam,
+        questions,
+      },
+    };
+  }
+);
+
+// ADMIN: Cập nhật câu hỏi và đáp án
+fastify.put(
+  '/api/admin/questions/:id',
+  {
+    preHandler: [
+      fastify.authenticate,
+      fastify.authorizeRoles('admin'),
+    ],
+  },
+  async (request, reply) => {
+    const questionId = Number(request.params.id);
+
+    const { question_text, answers } = request.body || {};
+
+    // 1. Kiểm tra ID câu hỏi
+    if (!Number.isInteger(questionId) || questionId <= 0) {
+      return reply.code(400).send({
+        success: false,
+        message: 'ID câu hỏi không hợp lệ',
+      });
+    }
+
+    // 2. Kiểm tra nội dung câu hỏi
+    if (
+      typeof question_text !== 'string' ||
+      !question_text.trim()
+    ) {
+      return reply.code(400).send({
+        success: false,
+        message: 'Nội dung câu hỏi không được để trống',
+      });
+    }
+
+    // 3. Kiểm tra danh sách đáp án
+    if (!Array.isArray(answers) || answers.length !== 4) {
+      return reply.code(400).send({
+        success: false,
+        message: 'Mỗi câu hỏi phải có đúng 4 đáp án',
+      });
+    }
+
+    // 4. Kiểm tra dữ liệu từng đáp án
+    const answerIds = answers.map((answer) => Number(answer.id));
+
+    const invalidAnswer = answers.some(
+      (answer) =>
+        !Number.isInteger(Number(answer.id)) ||
+        Number(answer.id) <= 0 ||
+        typeof answer.answer_text !== 'string' ||
+        !answer.answer_text.trim() ||
+        typeof answer.is_correct !== 'boolean'
+    );
+
+    if (
+      invalidAnswer ||
+      new Set(answerIds).size !== 4
+    ) {
+      return reply.code(400).send({
+        success: false,
+        message: 'Thông tin đáp án không hợp lệ',
+      });
+    }
+
+    // 5. Phải có chính xác một đáp án đúng
+    const correctAnswers = answers.filter(
+      (answer) => answer.is_correct
+    );
+
+    if (correctAnswers.length !== 1) {
+      return reply.code(400).send({
+        success: false,
+        message: 'Phải có chính xác một đáp án đúng',
+      });
+    }
+
+    // 6. Gọi Service cập nhật
+    const updatedQuestion =
+      await fastify.examService.updateQuestionWithAnswers(
+        questionId,
+        question_text.trim(),
+        answers.map((answer) => ({
+          id: Number(answer.id),
+          answer_text: answer.answer_text.trim(),
+          is_correct: answer.is_correct,
+        }))
+      );
+
+    if (!updatedQuestion) {
+      return reply.code(404).send({
+        success: false,
+        message: 'Không tìm thấy câu hỏi',
+      });
+    }
+
+    // 7. Trả kết quả
+    return reply.send({
+      success: true,
+      message: 'Cập nhật câu hỏi thành công',
+      data: updatedQuestion,
+    });
+  }
+);
+
+// ADMIN: Tạo đề thi mới
+fastify.post(
+  '/api/admin/exams',
+  {
+    preHandler: [
+      fastify.authenticate,
+      fastify.authorizeRoles('admin'),
+    ],
+  },
+  async (request, reply) => {
+    const {
+      title,
+      description,
+      level_id,
+      duration_minutes,
+      passing_score,
+      is_active,
+      show_result,
+      show_answers_after_submit,
+    } = request.body || {}
+
+    // Kiểm tra dữ liệu bắt buộc
+    if (
+      typeof title !== 'string' ||
+      !title.trim() ||
+      !Number.isInteger(Number(level_id)) ||
+      Number(level_id) <= 0 ||
+      !Number.isInteger(Number(duration_minutes)) ||
+      Number(duration_minutes) <= 0 ||
+      !Number.isFinite(Number(passing_score)) ||
+      Number(passing_score) < 0 ||
+      Number(passing_score) > 10
+    ) {
+      return reply.code(400).send({
+        success: false,
+        message: 'Thông tin đề thi không hợp lệ',
+      })
+    }
+
+    // Kiểm tra kiểu dữ liệu các công tắc
+    if (
+      typeof is_active !== 'boolean' ||
+      typeof show_result !== 'boolean' ||
+      typeof show_answers_after_submit !== 'boolean'
+    ) {
+      return reply.code(400).send({
+        success: false,
+        message: 'Cấu hình đề thi không hợp lệ',
+      })
+    }
+
+    // Không cho bật xem đáp án nếu không hiển thị kết quả
+    if (!show_result && show_answers_after_submit) {
+      return reply.code(400).send({
+        success: false,
+        message: 'Muốn xem đáp án thì phải bật hiển thị kết quả',
+      })
+    }
+
+    const exam = await fastify.examService.createExam({
+      title: title.trim(),
+      description: description?.trim() || '',
+      level_id: Number(level_id),
+      duration_minutes: Number(duration_minutes),
+      passing_score: Number(passing_score),
+      is_active,
+      show_result,
+      show_answers_after_submit,
+    })
+
+    return reply.code(201).send({
+      success: true,
+      message: 'Tạo đề thi thành công',
+      data: exam,
+    })
+  }
+)
+
+fastify.get(
+  "/api/admin/exams",
+  {
+    preHandler: [
+      fastify.authenticate,
+      fastify.authorizeRoles("admin"),
+    ],
+  },
+  async (request, reply) => {
+    const exams = await fastify.examService.getAllExams();
+
+    return reply.send({
+      success: true,
+      data: exams,
+    });
+  }
+);
+
+// ADMIN: Lấy thông tin đề thi
+fastify.get(
+  "/api/admin/exams/:id",
+  {
+    preHandler: [
+      fastify.authenticate,
+      fastify.authorizeRoles("admin"),
+    ],
+  },
+  async (request, reply) => {
+    const id = Number(request.params.id);
+
+    if (!Number.isInteger(id) || id <= 0) {
+      return reply.code(400).send({
+        success: false,
+        message: "ID đề thi không hợp lệ",
+      });
+    }
+
+    const exam = await fastify.examService.getExamByIdForAdmin(id);
+
+    if (!exam) {
+      return reply.code(404).send({
+        success: false,
+        message: "Không tìm thấy đề thi",
+      });
+    }
+
+    return reply.send({
+      success: true,
+      data: exam,
+    });
+  }
+);
+
+// ADMIN: Cập nhật đề thi
+fastify.put(
+  "/api/admin/exams/:id",
+  {
+    preHandler: [
+      fastify.authenticate,
+      fastify.authorizeRoles("admin"),
+    ],
+  },
+  async (request, reply) => {
+    const id = Number(request.params.id);
+
+    if (!Number.isInteger(id) || id <= 0) {
+      return reply.code(400).send({
+        success: false,
+        message: "ID đề thi không hợp lệ",
+      });
+    }
+
+    const {
+      title,
+      description,
+      level_id,
+      duration_minutes,
+      passing_score,
+      is_active,
+      show_result,
+      show_answers_after_submit,
+    } = request.body || {};
+
+    if (
+      typeof title !== "string" ||
+      !title.trim() ||
+      !Number.isInteger(Number(level_id)) ||
+      Number(level_id) <= 0 ||
+      !Number.isInteger(Number(duration_minutes)) ||
+      Number(duration_minutes) <= 0 ||
+      !Number.isFinite(Number(passing_score)) ||
+      Number(passing_score) < 0 ||
+      Number(passing_score) > 10
+    ) {
+      return reply.code(400).send({
+        success: false,
+        message: "Thông tin đề thi không hợp lệ",
+      });
+    }
+
+    if (
+      typeof is_active !== "boolean" ||
+      typeof show_result !== "boolean" ||
+      typeof show_answers_after_submit !== "boolean"
+    ) {
+      return reply.code(400).send({
+        success: false,
+        message: "Cấu hình đề thi không hợp lệ",
+      });
+    }
+
+    if (!show_result && show_answers_after_submit) {
+      return reply.code(400).send({
+        success: false,
+        message: "Muốn hiển thị đáp án thì phải bật hiển thị kết quả",
+      });
+    }
+
+    const exam = await fastify.examService.updateExam(id, {
+      title: title.trim(),
+      description:
+        typeof description === "string" ? description.trim() : "",
+      level_id: Number(level_id),
+      duration_minutes: Number(duration_minutes),
+      passing_score: Number(passing_score),
+      is_active,
+      show_result,
+      show_answers_after_submit,
+    });
+
+    if (!exam) {
+      return reply.code(404).send({
+        success: false,
+        message: "Không tìm thấy đề thi",
+      });
+    }
+
+    return reply.send({
+      success: true,
+      message: "Cập nhật đề thi thành công",
+      data: exam,
+    });
+  }
+);
 }

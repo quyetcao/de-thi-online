@@ -22,8 +22,9 @@ const allowedOrigins = [
 // 2. Đăng ký CORS
 await fastify.register(cors, {
   origin: allowedOrigins,
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
 })
-
 // 3. Tự động nạp Plugins
 fastify.register(AutoLoad, {
   dir: join(__dirname, 'plugins'),

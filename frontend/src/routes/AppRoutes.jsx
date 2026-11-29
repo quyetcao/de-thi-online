@@ -21,6 +21,9 @@ import AdminSection from "../component/admin/AdminSection";
 import ExamManagement from "../component/admin/page/exams/ExamManagement";
 import LevelManagement from "../component/admin/page/levels/LevelManagement";
 import UserManagement from "../component/admin/page/users/UserManagement";
+import QuestionManagement from "../component/admin/page/exams/questions/QuestionManagement";
+import CreateExam from "../component/admin/page/exams/CreateExam";
+import EditExam from "../component/admin/page/exams/EditExam";
 
 // Kiểm tra đăng nhập
 function ProtectedRoute({ children }) {
@@ -163,28 +166,15 @@ export default function AppRoutes() {
 
         {/* Quản lý đề thi */}
         <Route path="exams" element={<ExamManagement />} />
+        <Route
+          path="/admin/exams/:examId/questions"
+          element={<QuestionManagement />}
+        />
 
         {/* Tạo đề thi */}
-        <Route
-          path="exams/create"
-          element={
-            <AdminSection
-              title="Tạo đề thi mới"
-              description="Thiết lập thông tin và cấu hình đề thi"
-            />
-          }
-        />
-
+        <Route path="/admin/exams/create" element={<CreateExam />} />
         {/* Chỉnh sửa đề thi */}
-        <Route
-          path="exams/edit/:id"
-          element={
-            <AdminSection
-              title="Chỉnh sửa đề thi"
-              description="Cập nhật thông tin đề thi"
-            />
-          }
-        />
+        <Route path="/admin/exams/edit/:id" element={<EditExam />} />
 
         {/* Quản lý câu hỏi */}
         <Route

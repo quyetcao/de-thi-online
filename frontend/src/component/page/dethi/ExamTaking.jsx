@@ -305,64 +305,146 @@ export default function ExamTaking() {
   // 12. HIỂN THỊ KẾT QUẢ SAU KHI NỘP BÀI
   // =========================================
 
+  // =========================================
+  // 12. HIỂN THỊ KẾT QUẢ SAU KHI NỘP BÀI
+  // =========================================
+
   if (submitResult?.status === "submitted") {
     const result = submitResult.attempt;
+    const canReview = submitResult.show_result === true;
+    const reviewAnswers = submitResult.reviewAnswers || [];
 
     return (
       <Box
         sx={{
           minHeight: "100vh",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
           bgcolor: "#f5f7fa",
-          p: 3,
+          p: { xs: 2, md: 3 },
         }}
       >
-        <Paper
-          elevation={0}
-          sx={{
-            maxWidth: 500,
-            width: "100%",
-            p: 4,
-            borderRadius: 3,
-            textAlign: "center",
-            border: "1px solid #e5e7eb",
-          }}
-        >
-          <Chip
-            label="Đã nộp bài thành công"
-            color="success"
-            sx={{ mb: 3 }}
-          />
+        <Box sx={{ maxWidth: 1000, mx: "auto" }}>
 
-          <Typography variant="h5" fontWeight={700}>
-            Kết quả bài thi
-          </Typography>
-
-          <Typography
-            variant="h2"
-            color="primary"
-            fontWeight={700}
-            sx={{ my: 3 }}
+          {/* KẾT QUẢ */}
+          <Paper
+            elevation={0}
+            sx={{
+              p: 4,
+              borderRadius: 3,
+              textAlign: "center",
+              border: "1px solid #e5e7eb",
+              mb: 3,
+            }}
           >
-            {result.score}
-          </Typography>
+            <Chip
+              label="Đã nộp bài thành công"
+              color="success"
+              sx={{ mb: 3 }}
+            />
 
-          <Typography color="text.secondary">
-            Điểm số của bạn
-          </Typography>
+            <Typography variant="h5" fontWeight={700}>
+              Kết quả bài thi
+            </Typography>
 
-          <Divider sx={{ my: 3 }} />
+            <Typography
+              variant="h2"
+              color="primary"
+              fontWeight={700}
+              sx={{ my: 3 }}
+            >
+              {result.score}
+            </Typography>
 
-          <Typography>
-            Số câu đúng: {result.correct_answers}/
-            {result.total_questions}
-          </Typography>
-        </Paper>
+            <Typography color="text.secondary">
+              Điểm số của bạn
+            </Typography>
+
+            <Divider sx={{ my: 3 }} />
+
+            <Typography>
+              Số câu đúng: {result.correct_answers}/
+              {result.total_questions}
+            </Typography>
+          </Paper>
+
+          {/* XEM LẠI ĐÁP ÁN */}
+          {canReview && (
+            <Paper
+              elevation={0}
+              sx={{
+                p: { xs: 2, md: 4 },
+                borderRadius: 3,
+                border: "1px solid #e5e7eb",
+              }}
+            >
+              <Typography variant="h5" fontWeight={700} mb={3}>
+                Xem lại đáp án
+              </Typography>
+
+              {reviewAnswers.length === 0 ? (
+                <Typography color="text.secondary">
+                  Không có dữ liệu xem lại đáp án.
+                </Typography>
+              ) : (
+                reviewAnswers.map((item, index) => (
+                  <Paper
+                    key={item.question_id}
+                    variant="outlined"
+                    sx={{ p: 3, mb: 2, borderRadius: 2 }}
+                  >
+                    <Typography fontWeight={700} mb={2}>
+                      Câu {index + 1}: {item.question_text}
+                    </Typography>
+
+                    {/* ĐÁP ÁN NGƯỜI DÙNG CHỌN */}
+                    <Box
+                      sx={{
+                        p: 2,
+                        borderRadius: 2,
+                        bgcolor: item.is_correct
+                          ? "#e8f5e9"
+                          : "#ffebee",
+                        mb: 2,
+                      }}
+                    >
+                      <Typography
+                        fontWeight={700}
+                        color={item.is_correct ? "success.main" : "error.main"}
+                      >
+                        {item.selected_answer_id
+                          ? `Bạn chọn: ${item.selected_answer_key}. ${item.selected_answer_text}`
+                          : "Bạn chưa chọn đáp án"}
+                      </Typography>
+
+                      <Chip
+                        size="small"
+                        sx={{ mt: 1 }}
+                        color={item.is_correct ? "success" : "error"}
+                        label={
+                          item.is_correct
+                            ? "Chính xác"
+                            : "Chưa chính xác"
+                        }
+                      />
+                    </Box>
+
+                    {/* ĐÁP ÁN ĐÚNG */}
+                    <Typography color="success.main" fontWeight={700}>
+                      Đáp án đúng:{" "}
+                      {item.correct_answer_key
+                        ? `${item.correct_answer_key}. ${item.correct_answer_text}`
+                        : "Chưa có đáp án đúng được thiết lập"}
+                    </Typography>
+                  </Paper>
+                ))
+              )}
+            </Paper>
+          )}
+
+        </Box>
       </Box>
     );
   }
+
 
   // =========================================
   // 13. KIỂM TRA TRẠNG THÁI LƯỢT THI

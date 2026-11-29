@@ -10,6 +10,7 @@ import examAttemptDetailReducer
   from "./exams/examAttemptDetailSlice";
 import userAttemptHistoryReducers from "./user/userSlice"
 import userListReducers from "./user/userListSlice"
+import examQuestionAdminReducer from "./admin/exam/adminExamSlice"
 
 const store = configureStore({
   reducer: {
@@ -22,6 +23,8 @@ const store = configureStore({
     examAttemptDetail: examAttemptDetailReducer,
     userAttemptHistory:userAttemptHistoryReducers,
     listUser:userListReducers,
+    // Admin 
+    examQuestionAdmin: examQuestionAdminReducer, 
   },
 })
 

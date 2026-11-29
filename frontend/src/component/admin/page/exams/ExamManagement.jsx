@@ -1,6 +1,5 @@
-
-import { useEffect, useMemo, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useEffect, useMemo, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 import {
   Alert,
@@ -17,7 +16,7 @@ import {
   TextField,
   Typography,
   Tooltip,
-} from '@mui/material'
+} from "@mui/material";
 
 import {
   Add,
@@ -30,94 +29,98 @@ import {
   EmojiEvents,
   Refresh,
   Visibility,
-} from '@mui/icons-material'
+} from "@mui/icons-material";
 
 // Địa chỉ backend
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000'
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
 
 export default function ExamManagement() {
-  const navigate = useNavigate()
+  const navigate = useNavigate();
 
   // Danh sách đề thi
-  const [exams, setExams] = useState([])
+  const [exams, setExams] = useState([]);
 
   // Trạng thái giao diện
-  const [loading, setLoading] = useState(true)
-  const [error, setError] = useState(null)
-  const [search, setSearch] = useState('')
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [search, setSearch] = useState("");
 
   // Lấy danh sách đề thi từ backend
+  // Lấy danh sách tất cả đề thi từ backend
   const fetchExams = async () => {
     try {
-      setLoading(true)
-      setError(null)
+      setLoading(true);
+      setError(null);
 
-      const response = await fetch(`${API_URL}/api/exams`)
+      // Lấy token đăng nhập
+      const token = localStorage.getItem("token");
 
-      if (!response.ok) {
-        throw new Error('Không thể tải danh sách đề thi')
+      if (!token) {
+        throw new Error("Bạn chưa đăng nhập hoặc phiên đăng nhập đã hết hạn");
       }
 
-      const result = await response.json()
+      const response = await fetch(`${API_URL}/api/admin/exams`, {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
 
-      if (!result.success) {
-        throw new Error(result.message || 'Có lỗi xảy ra')
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || "Không thể tải danh sách đề thi");
       }
 
-      setExams(result.data || [])
+      setExams(result.data || []);
     } catch (err) {
-      setError(err.message)
+      setError(err.message);
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
-
+  };
   // Gọi API khi trang được mở
   useEffect(() => {
-    fetchExams()
-  }, [])
+    fetchExams();
+  }, []);
 
   // Tìm kiếm đề thi
   const filteredExams = useMemo(() => {
     return exams.filter((exam) =>
-      exam.title?.toLowerCase().includes(search.toLowerCase())
-    )
-  }, [exams, search])
+      exam.title?.toLowerCase().includes(search.toLowerCase()),
+    );
+  }, [exams, search]);
 
   // Thống kê
-  const totalExams = exams.length
+  const totalExams = exams.length;
 
   const activeExams = exams.filter(
-    (exam) => exam.is_active === true
-  ).length
+    (exam) => exam.is_active === true || exam.is_active === "true",
+  ).length;
 
-  const draftExams = exams.filter(
-    (exam) => exam.is_active === false
-  ).length
+  const draftExams = exams.length - activeExams;
 
   // Chuyển đến trang tạo đề thi
   const handleCreateExam = () => {
-    navigate('/admin/exams/create')
-  }
+    navigate("/admin/exams/create");
+  };
 
   // Chuyển đến trang chỉnh sửa
   const handleEditExam = (id) => {
-    navigate(`/admin/exams/edit/${id}`)
-  }
-
+    navigate(`/admin/exams/edit/${id}`);
+  };
   // Chuyển đến quản lý câu hỏi
   const handleManageQuestions = (id) => {
-    navigate(`/admin/exams/${id}/questions`)
-  }
+    navigate(`/admin/exams/${id}/questions`);
+  };
 
   return (
-    <Box sx={{ width: '100%' }}>
-
+    <Box sx={{ width: "100%" }}>
       {/* HEADER */}
       <Stack
-        direction={{ xs: 'column', sm: 'row' }}
+        direction={{ xs: "column", sm: "row" }}
         justifyContent="space-between"
-        alignItems={{ xs: 'stretch', sm: 'center' }}
+        alignItems={{ xs: "stretch", sm: "center" }}
         spacing={2}
         mb={3}
       >
@@ -137,7 +140,7 @@ export default function ExamManagement() {
           onClick={handleCreateExam}
           sx={{
             borderRadius: 2,
-            textTransform: 'none',
+            textTransform: "none",
             fontWeight: 600,
             py: 1.2,
           }}
@@ -149,10 +152,10 @@ export default function ExamManagement() {
       {/* THỐNG KÊ */}
       <Box
         sx={{
-          display: 'grid',
+          display: "grid",
           gridTemplateColumns: {
-            xs: '1fr',
-            sm: 'repeat(3, 1fr)',
+            xs: "1fr",
+            sm: "repeat(3, 1fr)",
           },
           gap: 2,
           mb: 3,
@@ -187,17 +190,16 @@ export default function ExamManagement() {
       <Card
         elevation={0}
         sx={{
-          border: '1px solid',
-          borderColor: 'divider',
+          border: "1px solid",
+          borderColor: "divider",
           borderRadius: 3,
         }}
       >
         <CardContent sx={{ p: { xs: 2, md: 3 } }}>
-
           <Stack
-            direction={{ xs: 'column', sm: 'row' }}
+            direction={{ xs: "column", sm: "row" }}
             justifyContent="space-between"
-            alignItems={{ xs: 'stretch', sm: 'center' }}
+            alignItems={{ xs: "stretch", sm: "center" }}
             spacing={2}
             mb={3}
           >
@@ -212,7 +214,7 @@ export default function ExamManagement() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 sx={{
-                  width: { xs: '100%', sm: 260 },
+                  width: { xs: "100%", sm: 260 },
                 }}
                 InputProps={{
                   startAdornment: (
@@ -233,11 +235,7 @@ export default function ExamManagement() {
 
           {/* LOADING */}
           {loading && (
-            <Box
-              display="flex"
-              justifyContent="center"
-              py={6}
-            >
+            <Box display="flex" justifyContent="center" py={6}>
               <CircularProgress />
             </Box>
           )}
@@ -262,25 +260,19 @@ export default function ExamManagement() {
               <Assignment
                 sx={{
                   fontSize: 55,
-                  color: 'text.disabled',
+                  color: "text.disabled",
                   mb: 1,
                 }}
               />
 
               <Typography fontWeight={600}>
-                {search
-                  ? 'Không tìm thấy đề thi'
-                  : 'Chưa có đề thi nào'}
+                {search ? "Không tìm thấy đề thi" : "Chưa có đề thi nào"}
               </Typography>
 
-              <Typography
-                variant="body2"
-                color="text.secondary"
-                mt={1}
-              >
+              <Typography variant="body2" color="text.secondary" mt={1}>
                 {search
-                  ? 'Thử tìm kiếm bằng tên khác'
-                  : 'Hãy tạo đề thi đầu tiên của bạn'}
+                  ? "Thử tìm kiếm bằng tên khác"
+                  : "Hãy tạo đề thi đầu tiên của bạn"}
               </Typography>
             </Box>
           )}
@@ -298,13 +290,11 @@ export default function ExamManagement() {
               ))}
             </Stack>
           )}
-
         </CardContent>
       </Card>
     </Box>
-  )
+  );
 }
-
 
 // COMPONENT THỐNG KÊ
 function StatCard({ title, value, icon, color, loading }) {
@@ -312,8 +302,8 @@ function StatCard({ title, value, icon, color, loading }) {
     <Card
       elevation={0}
       sx={{
-        border: '1px solid',
-        borderColor: 'divider',
+        border: "1px solid",
+        borderColor: "divider",
         borderRadius: 3,
       }}
     >
@@ -324,19 +314,12 @@ function StatCard({ title, value, icon, color, loading }) {
           alignItems="center"
         >
           <Box>
-            <Typography
-              variant="body2"
-              color="text.secondary"
-            >
+            <Typography variant="body2" color="text.secondary">
               {title}
             </Typography>
 
-            <Typography
-              variant="h4"
-              fontWeight={700}
-              mt={1}
-            >
-              {loading ? '...' : value}
+            <Typography variant="h4" fontWeight={700} mt={1}>
+              {loading ? "..." : value}
             </Typography>
           </Box>
 
@@ -347,9 +330,9 @@ function StatCard({ title, value, icon, color, loading }) {
               borderRadius: 2,
               bgcolor: `${color}15`,
               color,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
             }}
           >
             {icon}
@@ -357,54 +340,47 @@ function StatCard({ title, value, icon, color, loading }) {
         </Stack>
       </CardContent>
     </Card>
-  )
+  );
 }
-
 
 // COMPONENT HIỂN THỊ MỘT ĐỀ THI
 function ExamCard({ exam, onEdit, onManageQuestions }) {
-  const active = exam.is_active === true
+  const active = exam.is_active === true;
 
   return (
     <Card
       variant="outlined"
       sx={{
         borderRadius: 2,
-        transition: '0.2s',
-        '&:hover': {
-          borderColor: 'primary.main',
+        transition: "0.2s",
+        "&:hover": {
+          borderColor: "primary.main",
           boxShadow: 1,
         },
       }}
     >
       <CardContent sx={{ p: 2 }}>
         <Stack spacing={2}>
-
           {/* TÊN VÀ TRẠNG THÁI */}
           <Stack
-            direction={{ xs: 'column', sm: 'row' }}
+            direction={{ xs: "column", sm: "row" }}
             justifyContent="space-between"
-            alignItems={{ xs: 'flex-start', sm: 'center' }}
+            alignItems={{ xs: "flex-start", sm: "center" }}
             spacing={1}
           >
-            <Typography fontWeight={700}>
-              {exam.title}
-            </Typography>
+            <Typography fontWeight={700}>{exam.title}</Typography>
 
             <Chip
               size="small"
-              label={active ? 'Đang hoạt động' : 'Bản nháp'}
-              color={active ? 'success' : 'default'}
+              label={active ? "Đang hoạt động" : "Bản nháp"}
+              color={active ? "success" : "default"}
               variant="outlined"
             />
           </Stack>
 
           {/* MÔ TẢ */}
           {exam.description && (
-            <Typography
-              variant="body2"
-              color="text.secondary"
-            >
+            <Typography variant="body2" color="text.secondary">
               {exam.description}
             </Typography>
           )}
@@ -414,8 +390,8 @@ function ExamCard({ exam, onEdit, onManageQuestions }) {
           {/* THÔNG TIN ĐỀ THI */}
           <Box
             sx={{
-              display: 'flex',
-              flexWrap: 'wrap',
+              display: "flex",
+              flexWrap: "wrap",
               gap: 2.5,
             }}
           >
@@ -433,27 +409,19 @@ function ExamCard({ exam, onEdit, onManageQuestions }) {
               icon={<EmojiEvents />}
               label={`Điểm đạt: ${exam.passing_score ?? 0}`}
             />
-
           </Box>
 
           {/* NGÀNH VÀ BẬC HỌC */}
-          <Typography
-            variant="caption"
-            color="text.secondary"
-          >
-            {exam.sector_name || 'Chưa xác định ngành'}
-            {' · '}
-            {exam.level_name || 'Chưa xác định bậc học'}
+          <Typography variant="caption" color="text.secondary">
+            {exam.sector_name || "Chưa xác định ngành"}
+            {" · "}
+            {exam.level_name || "Chưa xác định bậc học"}
           </Typography>
 
           <Divider />
 
           {/* ACTIONS */}
-          <Stack
-            direction="row"
-            justifyContent="flex-end"
-            spacing={1}
-          >
+          <Stack direction="row" justifyContent="flex-end" spacing={1}>
             <Button
               size="small"
               variant="outlined"
@@ -472,37 +440,28 @@ function ExamCard({ exam, onEdit, onManageQuestions }) {
               Chỉnh sửa
             </Button>
           </Stack>
-
         </Stack>
       </CardContent>
     </Card>
-  )
+  );
 }
-
 
 // COMPONENT THÔNG TIN
 function InfoItem({ icon, label }) {
   return (
-    <Stack
-      direction="row"
-      alignItems="center"
-      spacing={0.7}
-    >
+    <Stack direction="row" alignItems="center" spacing={0.7}>
       <Box
         sx={{
-          display: 'flex',
-          color: 'text.secondary',
+          display: "flex",
+          color: "text.secondary",
         }}
       >
         {icon}
       </Box>
 
-      <Typography
-        variant="body2"
-        color="text.secondary"
-      >
+      <Typography variant="body2" color="text.secondary">
         {label}
       </Typography>
     </Stack>
-  )
+  );
 }
