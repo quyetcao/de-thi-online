@@ -15,6 +15,8 @@ import {
 
 import AuthLayout from './authLayout'
 import { registerUser } from '../../../services/authApi'
+import VisibilityIcon from '@mui/icons-material/Visibility';
+import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
 
 export default function Register() {
   const [showPassword, setShowPassword] = useState(false)
@@ -138,7 +140,7 @@ export default function Register() {
                     onClick={() => setShowPassword(!showPassword)}
                     edge="end"
                   >
-                    {showPassword ? 'Ẩn' : 'Hiện'}
+                    {showPassword ? <VisibilityOffIcon/> : <VisibilityIcon/>}
                   </IconButton>
                 </InputAdornment>
               ),

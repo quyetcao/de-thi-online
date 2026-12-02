@@ -20,11 +20,6 @@ import { useNavigate } from "react-router-dom";
 import { Button } from "@mui/material";
 import LogoutIcon from "@mui/icons-material/Logout";
 
-<style>
-  @import
-  url('https://fonts.googleapis.com/css2?family=National+Park:wght@200..800&family=Oswald:wght@200..700&display=swap');
-</style>;
-
 export default function Header() {
   const [open, setOpen] = useState(false);
   const { user, logout } = useAuth();
@@ -117,13 +112,64 @@ export default function Header() {
       <div
         className="header-menu"
         style={{
+          width: "100%",
+          height: "200px",
+          backgroundImage:
+            'url("/images/Nền lụa xanh ngọc họa tiết hoa sen.png")',
+          backgroundSize: "100% 100%",
+          backgroundPosition: "center",
+          backgroundRepeat: "no-repeat",
+          top: 0,
+          boxShadow: "0 2px 5px rgba(0,0,0,0.1)",
+
+          // Căn giữa nội dung
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+        }}
+      >
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            justifyContent: "center",
+            gap: "5px",
+          }}
+        >
+          <img
+            src="/images/logo2.png"
+            alt="Huy hiệu Gia đình Phật tử"
+            style={{
+              width: "90px",
+              height: "90px",
+              objectFit: "contain",
+            }}
+          />
+
+          <p
+            style={{
+              color: "white",
+              fontWeight: "bold",
+              fontSize: "24px",
+              margin: 0,
+              textAlign: "center",
+              textShadow: "1px 2px 4px rgba(0,0,0,0.4)",
+            }}
+          >
+            GIA ĐÌNH PHẬT TỬ MỸ LỢI
+          </p>
+        </div>
+      </div>
+      <div
+        className="header-menu"
+        style={{
           padding: "10px 0",
           position: "sticky",
           top: 0,
-          background: "white",
           zIndex: 1000,
+          background: window.innerWidth >= 900 ? "#00A856" : "#FFFFFF",
           boxShadow: "0 2px 5px rgba(0,0,0,0.1)",
-          opacity: 0.7,
         }}
       >
         <Box
@@ -134,167 +180,163 @@ export default function Header() {
         >
           <Box
             sx={{
-              bgcolor: "#FFFFFF",
               display: { xs: "none", md: "flex" },
               alignItems: "center",
+              justifyContent: "space-around",
             }}
           >
-            <Box sx={{ flex: 3 }}>
-              {" "}
-              <Grid size={{ xs: 6, md: 4 }}>
-                <div className="logo">
-                  <img
-                    srcSet="/images/logo.png 300w, /images/logo.png 3000w"
-                    sizes="(max-width: 300px) 300px, 600px"
-                    src="/images/logo.png"
-                    alt="Logo"
-                  />
-                </div>
-              </Grid>
-            </Box>
-            <Box sx={{ flex: 7 }}>
-              <Grid size={{ xs: 6, md: 12 }}>
-                <Box
+            <Grid size={{ xs: 6, md: 12 }}>
+              <Box
+                sx={{
+                  display: "flex",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  gap: 2,
+                  width: "80%",
+                  textAlign: "center",
+                }}
+              >
+                <Typography
                   sx={{
-                    display: "flex",
-                    justifyContent: "space-between",
-                    alignItems: "center",
-                    gap: 2,
-                    width: "80%",
-                    textAlign: "center",
+                    minWidth: 110,
+                    fontSize: "20px",
+                    fontFamily: '"Oswald" , sans-serif',
+                    transition: "color 0.5s ease-in-out",
+                    ":hover": {
+                      color: "#E68216",
+                      cursor: "pointer",
+                    },
+                    fontWeight: "400",
                   }}
                 >
-                  <Typography
-                    sx={{
-                      minWidth: 110,
-                      fontSize: "20px",
-                      fontFamily: '"Oswald" , sans-serif',
-                      transition: "color 0.5s ease-in-out",
-                      ":hover": {
-                        color: "#E68216",
-                        cursor: "pointer",
-                      },
-                      fontWeight: "400",
-                    }}
+                  <Link href="/" underline="none" sx={{ color: "white" }}>
+                    Trang chủ
+                  </Link>
+                </Typography>
+                <Typography
+                  sx={{
+                    minWidth: 110,
+                    fontSize: "20px",
+                    fontFamily: '"Oswald" , sans-serif',
+                    transition: "color 0.5s ease-in-out",
+                    ":hover": {
+                      color: "#E68216",
+                      cursor: "pointer",
+                    },
+                    fontWeight: "400",
+                  }}
+                >
+                  <Link
+                    href="/tai-lieu-tu-hoc"
+                    underline="none"
+                    sx={{ color: "white" }}
                   >
-                    <Link href="/" underline="none">
-                      Trang chủ
-                    </Link>
-                  </Typography>
-                  <Typography
-                    sx={{
-                      minWidth: 110,
-                      fontSize: "20px",
-                      fontFamily: '"Oswald" , sans-serif',
-                      transition: "color 0.5s ease-in-out",
-                      ":hover": {
-                        color: "#E68216",
-                        cursor: "pointer",
-                      },
-                      fontWeight: "400",
-                    }}
+                    Tài Liệu
+                  </Link>
+                </Typography>
+                <Typography
+                  sx={{
+                    minWidth: 110,
+                    fontFamily: '"Oswald" , sans-serif',
+                    fontSize: "20px",
+                    transition: "color 0.5s ease-in-out",
+                    ":hover": {
+                      color: "#E68216",
+                      cursor: "pointer",
+                    },
+                    fontWeight: "400",
+                  }}
+                >
+                  <Link
+                    href="/gioi-thieu-thionline"
+                    underline="none"
+                    sx={{ color: "white" }}
                   >
-                    <Link href="/tai-lieu-tu-hoc" underline="none">
-                      Tài Liệu
-                    </Link>
-                  </Typography>
-                  <Typography
-                    sx={{
-                      minWidth: 110,
-                      fontFamily: '"Oswald" , sans-serif',
-                      fontSize: "20px",
-                      transition: "color 0.5s ease-in-out",
-                      ":hover": {
-                        color: "#E68216",
-                        cursor: "pointer",
-                      },
-                      fontWeight: "400",
-                    }}
+                    Thi Online
+                  </Link>
+                </Typography>
+                <Typography
+                  sx={{
+                    minWidth: 110,
+                    fontSize: "20px",
+                    fontFamily: '"Oswald" , sans-serif',
+                    transition: "color 0.5s ease-in-out",
+                    ":hover": {
+                      color: "#E68216",
+                      cursor: "pointer",
+                    },
+                    fontWeight: "400",
+                  }}
+                >
+                  <Link
+                    href="/lich-su-gd"
+                    underline="none"
+                    sx={{ color: "white" }}
                   >
-                    <Link href="/nganh-hoc" underline="none">
-                      Thi Online
-                    </Link>
-                  </Typography>
-                  <Typography
-                    sx={{
-                      minWidth: 110,
-                      fontSize: "20px",
-                      fontFamily: '"Oswald" , sans-serif',
-                      transition: "color 0.5s ease-in-out",
-                      ":hover": {
-                        color: "#E68216",
-                        cursor: "pointer",
-                      },
-                      fontWeight: "400",
-                    }}
+                    Lịch Sử
+                  </Link>
+                </Typography>
+                <Typography
+                  sx={{
+                    minWidth: 110,
+                    fontFamily: '"Oswald" , sans-serif',
+                    fontSize: "20px",
+                    transition: "color 0.5s ease-in-out",
+                    ":hover": {
+                      color: "#E68216",
+                      cursor: "pointer",
+                    },
+                    fontWeight: "400",
+                  }}
+                >
+                  <Link
+                    href="/hinh-anh"
+                    underline="none"
+                    sx={{ color: "white" }}
                   >
-                    <Link href="/lich-su-gd" underline="none">
-                      Lịch Sử
-                    </Link>
+                    Hình Ảnh
+                  </Link>
+                </Typography>
+              </Box>
+            </Grid>
+            <Box
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                gap: 1,
+                color: "white",
+              }}
+            >
+              {user ? (
+                <>
+                  <Typography sx={{ fontFamily: "Oswald, sans-serif" }}>
+                    Xin chào, {user.full_name || user.fullName || user.username}
                   </Typography>
-                  <Typography
-                    sx={{
-                      minWidth: 110,
-                      fontFamily: '"Oswald" , sans-serif',
-                      fontSize: "20px",
-                      transition: "color 0.5s ease-in-out",
-                      ":hover": {
-                        color: "#E68216",
-                        cursor: "pointer",
-                      },
-                      fontWeight: "400",
+
+                  {user.role === "admin" && (
+                    <Link href="/admin" underline="none">
+                      Quản trị
+                    </Link>
+                  )}
+
+                  <Button
+                    onClick={() => {
+                      logout();
+                      navigate("/");
                     }}
+                    color="error"
+                    size="small"
                   >
-                    <Link href="/hinh-anh" underline="none">
-                      Hình Ảnh 
-                    </Link>
-                  </Typography>
-                </Box>
-              </Grid>
+                    <LogoutIcon></LogoutIcon>
+                  </Button>
+                </>
+              ) : (
+                <Link href="/login" underline="none">
+                  <AccountCircleIcon />
+                </Link>
+              )}
             </Box>
-            <Box sx={{ display: "flex", alignItems: "center", gap: 1 }}>
-                    {user ? (
-                      <>
-                        <Typography sx={{ fontFamily: "Oswald, sans-serif" }}>
-                          Xin chào,{" "}
-                          {user.full_name || user.fullName || user.username}
-                        </Typography>
-
-                        {user.role === "admin" && (
-                          <Link href="/admin" underline="none">
-                            Quản trị
-                          </Link>
-                        )}
-
-                        <Button
-                          onClick={() => {
-                            logout();
-                            navigate("/");
-                          }}
-                          color="error"
-                          size="small"
-                        >
-                          <LogoutIcon></LogoutIcon>
-                        </Button>
-                      </>
-                    ) : (
-                      <Link href="/login" underline="none">
-                        <AccountCircleIcon />
-                      </Link>
-                    )}
-                  </Box>
           </Box>
-
-
-          <Box
-            sx={{
-              bgcolor: "#FFFFFF",
-              display: { xs: "flex", md: "none" },
-              justifyContent:'center'
-            }}
-          >
-          </Box>
-
           <Box
             sx={{
               bgcolor: "#FFFFFF",

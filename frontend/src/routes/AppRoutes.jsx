@@ -24,6 +24,7 @@ import UserManagement from "../component/admin/page/users/UserManagement";
 import QuestionManagement from "../component/admin/page/exams/questions/QuestionManagement";
 import CreateExam from "../component/admin/page/exams/CreateExam";
 import EditExam from "../component/admin/page/exams/EditExam";
+import WelcomePage from "../component/page/trangchu/hethongthionline";
 
 // Kiểm tra đăng nhập
 function ProtectedRoute({ children }) {
@@ -57,8 +58,8 @@ export default function AppRoutes() {
       {/* ================= TRANG NGƯỜI DÙNG ================= */}
 
       <Route path="/" element={<HomePage />} />
-
       <Route path="/nganh-hoc" element={<HeaderListDS />} />
+      <Route path="/gioi-thieu-thionline" element={<WelcomePage />} />
 
       <Route path="/bac-hoc/:sectorId" element={<HeaderListBacHoc />} />
 

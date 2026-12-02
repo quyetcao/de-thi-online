@@ -26,7 +26,7 @@ export default function TemporaryDrawer({ open, setOpen }) {
               display: "flex",
               flexDirection: "column",
               alignItems: "flex-start",
-              gap: 2,
+              gap: 5,
               width: "100%",
               textAlign: "left",
             }}
@@ -34,7 +34,7 @@ export default function TemporaryDrawer({ open, setOpen }) {
             {[
               { title: "Trang chủ", link: "/" },
               { title: "Tài Liệu Tu Học", link: "#" },
-              { title: "Thi Online", link: "/nganh-hoc" },
+              { title: "Thi Online", link: "/gioi-thieu-thionline" },
               { title: "Lịch sử", link: "#" },
               { title: "Hình Ảnh SH", link: "#" },
             ].map((item, index) => (
@@ -69,12 +69,12 @@ export default function TemporaryDrawer({ open, setOpen }) {
           >
             {user ? (
               <>
-                <Typography sx={{ fontFamily: "Oswald, sans-serif",  color: "#58e616", }}>
+                <Typography sx={{ fontFamily: "Oswald, sans-serif",  color: "#e6d116", }}>
                   Xin chào, {user.full_name || user.fullName || user.username}
                 </Typography>
 
                 {user.role === "admin" && (
-                  <Link href="/admin" underline="none">
+                  <Link href="/admin" underline="none" style={{marginTop:"10px", color: "#04d620"}}>
                     Quản trị
                   </Link>
                 )}
@@ -83,8 +83,8 @@ export default function TemporaryDrawer({ open, setOpen }) {
                   color="error"
                   size="small"
                 >
-                   <Link href="/ho-so" underline="none">
-                <AccountBoxIcon></AccountBoxIcon>
+              <Link href="/ho-so" underline="none" style={{marginTop:"10px", marginLeft:"-40px"}}>
+                <AccountBoxIcon fontSize="large"></AccountBoxIcon>
               </Link>
                 </Button>
 
@@ -95,6 +95,7 @@ export default function TemporaryDrawer({ open, setOpen }) {
                   }}
                   color="error"
                   size="small"
+                  style={{ marginLeft:"-20px"}}
                 >
                   <LogoutIcon></LogoutIcon>
                 </Button>

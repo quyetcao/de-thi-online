@@ -69,6 +69,7 @@ export default function Dashboard() {
           color="text.secondary"
           sx={{
             mt: 0.5,
+            fontFamily:'"Oswald" , sans-serif',
             fontSize: {
               xs: 12,
               sm: 14,

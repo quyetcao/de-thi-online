@@ -43,9 +43,7 @@ const menuItems = [
   { title: 'Quản lý điểm', path: '/admin/scores', icon: <BarChart /> },
 ]
 
-export default function AdminSidebar() {
-  const [open, setOpen] = useState(false)
-
+export default function AdminSidebar({ open, setOpen }) {
   const theme = useTheme()
 
   // Màn hình từ 1200px trở lên là máy tính
@@ -56,30 +54,6 @@ export default function AdminSidebar() {
 
   return (
     <>
-      {/* NÚT HAMBURGER - CHỈ HIỆN TRÊN MOBILE VÀ TABLET */}
-      {!isDesktop && (
-        <IconButton
-          onClick={handleOpen}
-          sx={{
-            position: 'fixed',
-            top: 12,
-            left: 12,
-            zIndex: 1301,
-            bgcolor: '#3659C9',
-            color: '#fff',
-            borderRadius: 2,
-            width: 44,
-            height: 44,
-            boxShadow: '0 3px 10px #00000020',
-            '&:hover': {
-              bgcolor: '#2847aa',
-            },
-          }}
-        >
-          <MenuIcon />
-        </IconButton>
-      )}
-
       {/* SIDEBAR */}
       <Drawer
         anchor="left"
@@ -112,7 +86,7 @@ export default function AdminSidebar() {
           }}
         >
           <Box>
-            <Typography variant="h5" fontWeight={800} color="#3659C9">
+            <Typography variant="h5" fontWeight={800} color="#3659C9" fontFamily={'"Oswald" , sans-serif'}>
               GĐPT MỸ LỢI
             </Typography>
 

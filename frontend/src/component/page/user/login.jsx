@@ -18,7 +18,8 @@ import AuthLayout from './authLayout'
 import { loginUser } from '../../../services/authApi'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../../../context/AuthContext'
-
+import VisibilityIcon from '@mui/icons-material/Visibility';
+import VisibilityOffIcon from '@mui/icons-material/VisibilityOff';
 
 export default function Login() {
   const [showPassword, setShowPassword] = useState(false)
@@ -130,7 +131,7 @@ const handleSubmit = async (e) => {
                     onClick={() => setShowPassword(!showPassword)}
                     edge="end"
                   >
-                    {showPassword ? 'Ẩn' : 'Hiện'}
+                    {showPassword ? <VisibilityOffIcon/> : <VisibilityIcon/>}
                   </IconButton>
                 </InputAdornment>
               ),
