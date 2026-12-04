@@ -188,6 +188,49 @@ fastify.get(
   }
 );
 
+ ///Api lấy thông tin user đã làm bài thi để thống kê theo ID
+  
+fastify.get(
+  '/api/exam-attempts/:examid/management',
+  {
+    preHandler: fastify.authenticate,
+  },
+  async (request, reply) => {
+    try {
+      // Lấy ID người dùng từ JWT
+      const userId = Number(request.user.id);
+
+      if (!Number.isInteger(userId) || userId <= 0) {
+        return reply.code(401).send({
+          success: false,
+          message: 'Thông tin người dùng không hợp lệ',
+        });
+      }
+       const examid = Number(request.params.examid);
+
+      // Gọi Service lấy lịch sử thi
+      const result =
+        await fastify.examAttemptService.getAllExamAttemptByExamIDService(examid);
+
+      return reply.send({
+        success: true,
+        message: 'Lấy danh sách bài làm của đề thi thành công',
+        data: result,
+      });
+
+    } catch (error) {
+      fastify.log.error(error);
+
+      return reply.code(error.statusCode || 500).send({
+        success: false,
+        message: error.statusCode
+          ? error.message
+          : 'Đã xảy ra lỗi máy chủ',
+      });
+    }
+  }
+);
+
 
 
 }

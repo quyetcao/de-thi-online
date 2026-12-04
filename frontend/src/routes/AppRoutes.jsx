@@ -25,6 +25,7 @@ import QuestionManagement from "../component/admin/page/exams/questions/Question
 import CreateExam from "../component/admin/page/exams/CreateExam";
 import EditExam from "../component/admin/page/exams/EditExam";
 import WelcomePage from "../component/page/trangchu/hethongthionline";
+import ExamResults from "../component/page/results/ExamResults";
 
 // Kiểm tra đăng nhập
 function ProtectedRoute({ children }) {
@@ -176,6 +177,7 @@ export default function AppRoutes() {
         <Route path="/admin/exams/create" element={<CreateExam />} />
         {/* Chỉnh sửa đề thi */}
         <Route path="/admin/exams/edit/:id" element={<EditExam />} />
+         {/* Tạo đề thi */}
 
         {/* Quản lý câu hỏi */}
         <Route
@@ -189,15 +191,7 @@ export default function AppRoutes() {
         />
 
         {/* Quản lý điểm */}
-        <Route
-          path="scores"
-          element={
-            <AdminSection
-              title="Quản lý điểm"
-              description="Quản lý điểm thi và lịch sử làm bài"
-            />
-          }
-        />
+        <Route path="/admin/scores" element={<ExamResults />} />
       </Route>
 
       {/* ================= TRANG KHÔNG TÌM THẤY ================= */}

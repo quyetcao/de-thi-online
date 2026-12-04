@@ -416,6 +416,232 @@ const updateExam = async (id, examData) => {
 
   return result.rows[0] || null;
 };
+
+
+// Tạo đề thi + câu hỏi + đáp án trong một transaction
+const createExamWithQuestions = async (examData, questions) => {
+  const client = await fastify.db.connect();
+
+  try {
+    await client.query("BEGIN");
+
+    const {
+      title,
+      description,
+      level_id,
+      duration_minutes,
+      passing_score,
+      is_active,
+      show_result,
+      show_answers_after_submit,
+    } = examData;
+
+    // Bước 1: Tạo đề thi
+    const examResult = await client.query(
+      `
+        INSERT INTO exams (
+          title,
+          description,
+          level_id,
+          duration_minutes,
+          passing_score,
+          is_active,
+          show_result,
+          show_answers_after_submit
+        )
+        VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+        RETURNING *
+      `,
+      [
+        title,
+        description,
+        level_id,
+        duration_minutes,
+        passing_score,
+        is_active,
+        show_result,
+        show_answers_after_submit,
+      ]
+    );
+
+    const exam = examResult.rows[0];
+
+    // Bước 2: Lưu từng câu hỏi
+    for (const question of questions) {
+      const questionResult = await client.query(
+        `
+          INSERT INTO questions (
+            exam_id,
+            question_text,
+            sort_order
+          )
+          VALUES ($1, $2, $3)
+          RETURNING id
+        `,
+        [
+          exam.id,
+          question.question_text,
+          question.sort_order,
+        ]
+      );
+
+      const questionId = questionResult.rows[0].id;
+
+      // Bước 3: Lưu bốn đáp án của câu hỏi
+      for (const answer of question.answers) {
+        await client.query(
+          `
+            INSERT INTO answers (
+              question_id,
+              answer_key,
+              answer_text,
+              is_correct,
+              sort_order
+            )
+            VALUES ($1, $2, $3, $4, $5)
+          `,
+          [
+            questionId,
+            answer.answer_key,
+            answer.answer_text,
+            answer.is_correct,
+            answer.sort_order,
+          ]
+        );
+      }
+    }
+
+    // Bước 4: Hoàn tất transaction
+    await client.query("COMMIT");
+
+    return {
+      ...exam,
+      total_questions: questions.length,
+    };
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+};
+
+const addQuestionsToExam = async (examId, questions) => {
+  const client = await fastify.db.connect();
+
+  try {
+    await client.query("BEGIN");
+
+    // 1. Kiểm tra đề thi tồn tại và khóa dòng đề thi
+    const examResult = await client.query(
+      `
+        SELECT id
+        FROM exams
+        WHERE id = $1
+        FOR UPDATE
+      `,
+      [examId]
+    );
+
+    if (examResult.rows.length === 0) {
+      await client.query("ROLLBACK");
+      return null;
+    }
+
+    // 2. Lấy số thứ tự lớn nhất hiện tại của đề thi
+    const sortResult = await client.query(
+      `
+        SELECT COALESCE(MAX(sort_order), 0) AS max_sort_order
+        FROM questions
+        WHERE exam_id = $1
+      `,
+      [examId]
+    );
+
+    // Ví dụ: đề thi đang có 10 câu thì nextSortOrder = 11
+    let nextSortOrder =
+      Number(sortResult.rows[0].max_sort_order) + 1;
+
+    const createdQuestions = [];
+
+    // 3. Thêm từng câu hỏi
+    for (const question of questions) {
+      const questionResult = await client.query(
+        `
+          INSERT INTO questions (
+            exam_id,
+            question_text,
+            sort_order
+          )
+          VALUES ($1, $2, $3)
+          RETURNING id, question_text, sort_order
+        `,
+        [
+          examId,
+          question.question_text.trim(),
+          nextSortOrder,
+        ]
+      );
+
+      const savedQuestion = questionResult.rows[0];
+
+      // 4. Thêm bốn đáp án
+      const savedAnswers = [];
+
+      for (let i = 0; i < question.answers.length; i++) {
+        const answer = question.answers[i];
+
+        const answerResult = await client.query(
+          `
+            INSERT INTO answers (
+              question_id,
+              answer_key,
+              answer_text,
+              is_correct,
+              sort_order
+            )
+            VALUES ($1, $2, $3, $4, $5)
+            RETURNING *
+          `,
+          [
+            savedQuestion.id,
+            answer.answer_key,
+            answer.answer_text.trim(),
+            answer.is_correct,
+            i + 1,
+          ]
+        );
+
+        savedAnswers.push(answerResult.rows[0]);
+      }
+
+      createdQuestions.push({
+        id: savedQuestion.id,
+        question_text: savedQuestion.question_text,
+        sort_order: savedQuestion.sort_order,
+        answers: savedAnswers,
+      });
+
+      // Câu tiếp theo tăng số thứ tự lên 1
+      nextSortOrder++;
+    }
+
+    await client.query("COMMIT");
+
+    return {
+      exam_id: examId,
+      total_questions: createdQuestions.length,
+      questions: createdQuestions,
+    };
+
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+};
+
   return {
     getAllExams,
     getExamById,
@@ -426,5 +652,7 @@ const updateExam = async (id, examData) => {
     createExam,
     getExamByIdForAdmin,
     updateExam,
+    createExamWithQuestions,
+    addQuestionsToExam
   };
 }

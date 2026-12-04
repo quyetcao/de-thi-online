@@ -392,6 +392,35 @@ export default async function examAttemptRepository(fastify) {
 
     return result.rows;
   };
+// ==========================================
+  // 4.1.Lấy tất cả bài thi của người dùng theo ID đề thi 
+  // ==========================================
+
+   const getAllExamAttemptByExamId = async (examId) => {
+    const result = await fastify.db.query(
+      `
+        SELECT
+          et.id,
+          et.user_id,
+          et.exam_id,
+          et.status,
+          et.score,
+          et.total_questions,
+          et.correct_answers,
+          et.submitted_at,
+          et.started_at,
+          u.username,
+          u.email
+        FROM exam_attempts et
+        LEFT JOIN users u
+          ON et.user_id = u.id
+         WHERE et.exam_id = $1
+      `,
+      [examId],
+    );
+
+    return result.rows;
+  };
 
   // ==========================================
   // 5. CÁC HÀM CUNG CẤP CHO SERVICE
@@ -401,5 +430,6 @@ export default async function examAttemptRepository(fastify) {
     getAttemptById,
     submitAttempt,
     getExamAttemptByUserId,
+    getAllExamAttemptByExamId
   };
 }
