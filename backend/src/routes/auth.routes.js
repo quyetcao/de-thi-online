@@ -103,6 +103,37 @@ export default async function authRoutes(fastify) {
       data: users,
     })
   })
+ // =================================
+  // API xóa User
+  // =================================
+
+  fastify.delete(
+  "/api/users/:id/delete",
+  {
+    preHandler: [
+      fastify.authenticate,
+      fastify.authorizeRoles('admin'),
+    ],
+  },
+  async (request, reply) => {
+    try {
+      const { id } = request.params;
+
+      const user = await fastify.authService.deleteUser(id);
+
+      return reply.send({
+        success: true,
+        message: "Xóa người dùng thành công",
+        data: user,
+      });
+    } catch (error) {
+      return reply.code(404).send({
+        success: false,
+        message: error.message,
+      });
+    }
+  }
+);
 
 }
 

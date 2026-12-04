@@ -64,3 +64,29 @@ export async function getAllUser() {
 
   return result.data
 }
+
+
+export async function deleteUserById(userId) {
+  const token = getToken();
+
+  const response = await fetch(
+    `${API_URL}/api/users/${userId}/delete`,
+    {
+      method: 'DELETE',
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+
+  const result = await response.json();
+
+  console.log("HTTP STATUS:", response.status);
+  console.log("BACKEND RESPONSE:", result);
+
+  if (!response.ok) {
+    throw new Error(result.message || 'Không thể xóa người dùng');
+  }
+
+  return result.data;
+}

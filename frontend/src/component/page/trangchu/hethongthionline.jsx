@@ -36,7 +36,7 @@ const sectors = [
     subtitle: "Ươm mầm lý tưởng",
     description: "Dành cho các em đoàn sinh ngành Oanh, bắt đầu hành trình tu học và rèn luyện.",
     icon: <Spa />,
-    color: "#E6A23C",
+    color: "#20f70d",
     light: "#FFF7E8",
     levels: ["Mở mắt", "Cánh mềm", "Chân cứng", "Tung bay"],
   },
@@ -45,7 +45,7 @@ const sectors = [
     subtitle: "Rèn luyện và trưởng thành",
     description: "Củng cố kiến thức Phật pháp, kỹ năng sinh hoạt và tinh thần tập thể.",
     icon: <School />,
-    color: "#21875B",
+    color: "#154af8",
     light: "#EAF6EF",
     levels: ["Hướng thiện", "Sơ thiện", "Trung thiện", "Chánh thiện"],
   },
@@ -54,9 +54,9 @@ const sectors = [
     subtitle: "Tu học và phụng sự",
     description: "Phát triển nhận thức, tinh thần trách nhiệm và lý tưởng phụng sự.",
     icon: <SelfImprovement />,
-    color: "#3976A8",
+    color: "#704712",
     light: "#EAF3FA",
-    levels: ["Hòa", "Minh", "Kiến"],
+    levels: ["Hòa", "Trực"],
   },
 ];
 
@@ -93,6 +93,9 @@ export default function WelcomePage() {
   const handleStart = () => {
     navigate("/nganh-hoc");
   };
+
+  /// lấy danh sách đề thi 
+  
 
   return (
     <Box sx={{ bgcolor: "#F7FAF7", minHeight: "100vh" }}>
@@ -200,7 +203,7 @@ export default function WelcomePage() {
                     "&:hover": { bgcolor: "#FFE5A9" },
                   }}
                 >
-                  Bắt đầu học tập
+                 Vào hệ thống thi
                 </Button>
 
                 <Button
@@ -413,6 +416,7 @@ export default function WelcomePage() {
                       borderRadius: 2.5,
                       color: sector.color,
                       borderColor: sector.color,
+                      fontFamily: "'Lexend', sans-serif",
                       fontWeight: 800,
                       "&:hover": {
                         bgcolor: sector.light,

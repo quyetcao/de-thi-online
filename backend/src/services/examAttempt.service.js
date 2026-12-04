@@ -160,11 +160,18 @@ export default async function examAttemptService(fastify) {
   return examattempt
     };
 
+  //6. Lấy toàn bộ bài thi của đề thi theo examID 
+  const getAllExamAttemptByExamIDService = async (id) =>{
+    const allexamattempt = await fastify.examAttemptRepository.getAllExamAttemptByExamId(id)
+    return  allexamattempt
+  }
+
   // CÁC HÀM ĐƯỢC CUNG CẤP CHO FASTIFY
   return {
     startAttempt,
     getAttemptById,
     submitAttempt,
     getExamAttemptByUserIdService,
+    getAllExamAttemptByExamIDService
   };
 }

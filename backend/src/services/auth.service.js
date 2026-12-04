@@ -145,9 +145,20 @@ export default async function authService(fastify) {
 
     return sectors
   }
+
+  const deleteUser = async (id) => {
+  const user = await fastify.authRepository.deleteUserById(id);
+
+  if (!user) {
+    throw new Error("Không tìm thấy người dùng");
+  }
+
+  return user;
+};
   return {
     register,
     login,
     getAllUser,
+    deleteUser
   }
 }

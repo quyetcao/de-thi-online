@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Box,
   Typography,
@@ -33,100 +33,71 @@ import {
   Delete,
   Visibility,
 } from "@mui/icons-material";
-import { useDispatch, useSelector } from 'react-redux';
-import { fetchAllUser } from '../../../../redux/user/userThunk';
-
-const users = [
-  {
-    id: 1,
-    full_name: "Nguyễn Văn An",
-    email: "nguyenvanan@gmail.com",
-    role: "user",
-    status: "active",
-    created_at: "12/10/2026",
-    exam_count: 12,
-  },
-  {
-    id: 2,
-    full_name: "Trần Thị Mai",
-    email: "tranthimai@gmail.com",
-    role: "user",
-    status: "active",
-    created_at: "15/10/2026",
-    exam_count: 8,
-  },
-  {
-    id: 3,
-    full_name: "Lê Minh Tuấn",
-    email: "leminhtuan@gmail.com",
-    role: "user",
-    status: "blocked",
-    created_at: "18/10/2026",
-    exam_count: 5,
-  },
-  {
-    id: 4,
-    full_name: "Phạm Thị Lan",
-    email: "phamthilan@gmail.com",
-    role: "admin",
-    status: "active",
-    created_at: "20/10/2026",
-    exam_count: 20,
-  },
-  {
-    id: 5,
-    full_name: "Hoàng Đức Huy",
-    email: "hoangduchuy@gmail.com",
-    role: "user",
-    status: "active",
-    created_at: "01/11/2026",
-    exam_count: 3,
-  },
-];
-
-const statistics = [
-  {
-    title: "Tổng người dùng",
-    value: "1.250",
-    icon: <People />,
-    color: "#1976d2",
-    bgColor: "#e3f2fd",
-  },
-  {
-    title: "Đang hoạt động",
-    value: "1.180",
-    icon: <CheckCircle />,
-    color: "#2e7d32",
-    bgColor: "#e8f5e9",
-  },
-  {
-    title: "Đã khóa",
-    value: "45",
-    icon: <Block />,
-    color: "#d32f2f",
-    bgColor: "#ffebee",
-  },
-  {
-    title: "Quản trị viên",
-    value: "25",
-    icon: <PersonAdd />,
-    color: "#ed6c02",
-    bgColor: "#fff3e0",
-  },
-];
+import { useDispatch, useSelector } from "react-redux";
+import { deleteUser, fetchAllUser } from "../../../../redux/user/userThunk";
+import { toast } from 'react-toastify';
 
 export default function UserManagement() {
-    const dispatch = useDispatch()
+  const dispatch = useDispatch();
+  const [userid, setuserid] = useState();
 
   // 2. Lấy danh sách và trạng thái từ Redux
-  const { items = [], loading, error } = useSelector(
-    (state) => state.listUser
-  )
+  const { items = [], loading, error } = useSelector((state) => state.listUser);
 
-    useEffect(() => {
-        dispatch(fetchAllUser())
-      }
-    , [dispatch])
+  useEffect(() => {
+    dispatch(fetchAllUser());
+  }, [dispatch,userid]);
+
+
+  const totalUsers = items.length;
+
+  const activeUsers = items.filter((user) => user.status === "active").length;
+
+  const lockedUsers = items.filter((user) => user.status === "banned").length;
+
+  const adminUsers = items.filter((user) => user.role === "admin").length;
+
+  const statistics = [
+    {
+      title: "Tổng người dùng",
+      value: totalUsers.toLocaleString("vi-VN"),
+      icon: <People />,
+      color: "#1976d2",
+      bgColor: "#e3f2fd",
+    },
+    {
+      title: "Đang hoạt động",
+      value: activeUsers.toLocaleString("vi-VN"),
+      icon: <CheckCircle />,
+      color: "#2e7d32",
+      bgColor: "#e8f5e9",
+    },
+    {
+      title: "Đã khóa",
+      value: lockedUsers.toLocaleString("vi-VN"),
+      icon: <Block />,
+      color: "#d32f2f",
+      bgColor: "#ffebee",
+    },
+    {
+      title: "Quản trị viên",
+      value: adminUsers.toLocaleString("vi-VN"),
+      icon: <PersonAdd />,
+      color: "#ed6c02",
+      bgColor: "#fff3e0",
+    },
+  ];
+
+  const handleDelete = async (userId) => {
+  const result = await dispatch(deleteUser(userId));
+
+  if (deleteUser.fulfilled.match(result)) {
+      toast.success("Xóa người dùng thành công!");
+      setuserid(userId)
+  } else {
+    console.log(result.payload);
+  }
+};
 
   return (
     <Box sx={{ width: "100%", minWidth: 0 }}>
@@ -143,11 +114,7 @@ export default function UserManagement() {
             Quản lý người dùng
           </Typography>
 
-          <Typography
-            variant="body2"
-            color="text.secondary"
-            sx={{ mt: 0.5 }}
-          >
+          <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5 }}>
             Quản lý tài khoản và thông tin người dùng trong hệ thống
           </Typography>
         </Box>
@@ -186,18 +153,11 @@ export default function UserManagement() {
                   alignItems="center"
                 >
                   <Box>
-                    <Typography
-                      variant="body2"
-                      color="text.secondary"
-                    >
+                    <Typography variant="body2" color="text.secondary">
                       {item.title}
                     </Typography>
 
-                    <Typography
-                      variant="h4"
-                      fontWeight={700}
-                      sx={{ mt: 1 }}
-                    >
+                    <Typography variant="h4" fontWeight={700} sx={{ mt: 1 }}>
                       {item.value}
                     </Typography>
                   </Box>
@@ -304,25 +264,13 @@ export default function UserManagement() {
           <Table sx={{ minWidth: 850 }}>
             <TableHead>
               <TableRow sx={{ bgcolor: "action.hover" }}>
-                <TableCell sx={{ fontWeight: 700 }}>
-                  Người dùng
-                </TableCell>
+                <TableCell sx={{ fontWeight: 700 }}>Người dùng</TableCell>
 
-                <TableCell sx={{ fontWeight: 700 }}>
-                  Vai trò
-                </TableCell>
+                <TableCell sx={{ fontWeight: 700 }}>Vai trò</TableCell>
 
-                <TableCell sx={{ fontWeight: 700 }}>
-                  Ngày tham gia
-                </TableCell>
+                <TableCell sx={{ fontWeight: 700 }}>Ngày tham gia</TableCell>
 
-                <TableCell sx={{ fontWeight: 700 }}>
-                  Số đề đã thi
-                </TableCell>
-
-                <TableCell sx={{ fontWeight: 700 }}>
-                  Trạng thái
-                </TableCell>
+                <TableCell sx={{ fontWeight: 700 }}>Trạng thái</TableCell>
 
                 <TableCell align="center" sx={{ fontWeight: 700 }}>
                   Thao tác
@@ -343,11 +291,7 @@ export default function UserManagement() {
                 >
                   {/* THÔNG TIN NGƯỜI DÙNG */}
                   <TableCell>
-                    <Stack
-                      direction="row"
-                      alignItems="center"
-                      spacing={1.5}
-                    >
+                    <Stack direction="row" alignItems="center" spacing={1.5}>
                       <Avatar
                         sx={{
                           bgcolor: "primary.light",
@@ -363,10 +307,7 @@ export default function UserManagement() {
                           {user.full_name}
                         </Typography>
 
-                        <Typography
-                          variant="body2"
-                          color="text.secondary"
-                        >
+                        <Typography variant="body2" color="text.secondary">
                           {user.email}
                         </Typography>
                       </Box>
@@ -393,30 +334,23 @@ export default function UserManagement() {
                   {/* NGÀY THAM GIA */}
                   <TableCell>{user.created_at}</TableCell>
 
-                  {/* SỐ ĐỀ ĐÃ THI */}
-                  <TableCell>
-                    <Typography fontWeight={600}>
-                      {user.exam_count}
-                    </Typography>
-                  </TableCell>
-
                   {/* TRẠNG THÁI */}
                   <TableCell>
                     {user.status === "active" ? (
-                      <Chip
-                        label="Đã khóa"
-                        color="error"
-                        size="small"
-                        variant="outlined"
-                        icon={<Block />}
-                      />
-                    ) : (
                       <Chip
                         label="Hoạt động"
                         color="success"
                         size="small"
                         variant="outlined"
                         icon={<CheckCircle />}
+                      />
+                    ) : (
+                      <Chip
+                        label="Đã khóa"
+                        color="error"
+                        size="small"
+                        variant="outlined"
+                        icon={<Block />}
                       />
                     )}
                   </TableCell>
@@ -440,11 +374,15 @@ export default function UserManagement() {
                         </IconButton>
                       </Tooltip>
 
-                      <Tooltip title="Xóa">
-                        <IconButton color="error" size="small">
+                        {user.role === "admin" ? (
+                    <p></p>
+                    ) : (
+                       <Tooltip title="Xóa">
+                        <IconButton color="error" size="small" onClick={() => {handleDelete(user.id)}}>
                           <Delete fontSize="small" />
                         </IconButton>
                       </Tooltip>
+                    )}
                     </Stack>
                   </TableCell>
                 </TableRow>

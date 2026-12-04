@@ -1,5 +1,5 @@
 import { createAsyncThunk } from '@reduxjs/toolkit'
-import { getAllUser, getInfoAllExamByUserID } from '../../services/userApi'
+import { deleteUserById, getAllUser, getInfoAllExamByUserID } from '../../services/userApi'
 
 export const fetchExamHistory = createAsyncThunk(
   'users/fetchExamHistory',
@@ -30,3 +30,18 @@ export const fetchAllUser = createAsyncThunk(
     }
   }
 )
+
+export const deleteUser = createAsyncThunk(
+  'users/deleteUser',
+  async (userId, { rejectWithValue }) => {
+    try {
+      const result = await deleteUserById(userId);
+
+      return result.data;
+    } catch (error) {
+      return rejectWithValue(
+        error.response?.data?.message || 'Không thể xóa người dùng'
+      );
+    }
+  }
+);

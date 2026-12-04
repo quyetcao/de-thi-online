@@ -74,6 +74,7 @@ export default async function authRepository(fastify) {
         email,
         full_name,
         role,
+        status,
         created_at
       FROM users
       ORDER BY id ASC
@@ -81,12 +82,24 @@ export default async function authRepository(fastify) {
 
     return result.rows
   }
+  const deleteUserById = async (id) => {
+  const result = await fastify.db.query(
+    `
+      DELETE FROM users
+      WHERE id = $1
+      RETURNING id, username, email
+    `,
+    [id]
+  );
 
+  return result.rows[0];
+};
   return {
     findUserByUsernameOrEmail,
     findExistingUser,
     createUser,
     getAllUser,
+    deleteUserById
   };
 }
 
