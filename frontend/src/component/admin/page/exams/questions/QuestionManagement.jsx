@@ -34,9 +34,11 @@ import { useNavigate, useParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 
 import {
+  DeleteQuestionAdmin,
   fetchExamQuestionsAdmin,
   updateQuestionAdmin,
 } from "../../../../../redux/admin/exam/adminExamThunk";
+import { removeQuestion } from "../../../../../redux/admin/exam/adminExamSlice";
 
 const createEmptyQuestion = () => ({
   question_text: "",
@@ -72,9 +74,25 @@ const QuestionManagement = () => {
   const filteredQuestions = (questions || []).filter((question) =>
     question.question_text?.toLowerCase().includes(search.toLowerCase()),
   );
-
   // ==============================
-  // 2. CHỈNH SỬA CÂU HỎI
+  // 1.1. XÓA CÂU HỎI handledelete(question)
+  // ==============================
+
+const handleDelete = async (question) => {
+  try {
+    await dispatch(
+      DeleteQuestionAdmin(question.id)
+    ).unwrap();
+
+    // Xóa câu hỏi khỏi Redux ngay lập tức
+    dispatch(removeQuestion(question.id));
+
+  } catch (error) {
+    console.log("Lỗi xóa câu hỏi:", error);
+  }
+};
+  // ==============================
+  // 2. CHỈNH SỬA CÂU HỎI handledelete(question)
   // ==============================
 
   const [openEdit, setOpenEdit] = useState(false);
@@ -606,6 +624,7 @@ const QuestionManagement = () => {
                       color="error"
                       size="small"
                       title="Xóa"
+                      onClick={() => handleDelete(question)}
                     >
                       <Delete />
                     </IconButton>

@@ -87,7 +87,7 @@ fastify.get('/api/exams/:id/questions', async (request, reply) => {
   if (!exam) {
     return reply.code(404).send({
       success: false,
-      message: 'Không tìm thấy đề thi',
+      message:'Không tìm thấy đề thi ....',
     })
   }
 
@@ -123,7 +123,7 @@ fastify.get(
       });
     }
 
-    const exam = await fastify.examService.getExamById(examId);
+    const exam = await fastify.examService.getExamByIdForAdmin(examId);
 
     if (!exam) {
       return reply.code(404).send({
@@ -741,4 +741,55 @@ fastify.post(
     });
   }
 );
+// ADMIN: Xóa câu hỏi và các đáp án
+fastify.delete(
+  '/api/admin/questions/:id',
+  {
+    preHandler: [
+      fastify.authenticate,
+      fastify.authorizeRoles('admin'),
+    ],
+  },
+  async (request, reply) => {
+    try {
+      const questionId = Number(request.params.id);
+
+      // 1. Kiểm tra ID
+      if (!Number.isInteger(questionId) || questionId <= 0) {
+        return reply.code(400).send({
+          success: false,
+          message: 'ID câu hỏi không hợp lệ',
+        });
+      }
+
+      // 2. Gọi Service xóa câu hỏi
+      const result =
+        await fastify.examService.deleteQuestionByIdService(questionId);
+
+      // 3. Kiểm tra câu hỏi có tồn tại không
+      if (!result) {
+        return reply.code(404).send({
+          success: false,
+          message: 'Không tìm thấy câu hỏi',
+        });
+      }
+
+      // 4. Trả kết quả
+      return reply.send({
+        success: true,
+        message: 'Xóa câu hỏi và đáp án thành công',
+        data: result,
+      });
+
+    } catch (error) {
+      request.log.error(error);
+
+      return reply.code(500).send({
+        success: false,
+        message: 'Không thể xóa câu hỏi',
+      });
+    }
+  }
+);
+
 }
