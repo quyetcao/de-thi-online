@@ -642,6 +642,75 @@ const addQuestionsToExam = async (examId, questions) => {
   }
 };
 
+  // Lấy một đề thi theo ID
+  const getExamByIdforAdmin1 = async (id) => {
+    const result = await fastify.db.query(
+      `
+        SELECT
+          e.id,
+          e.title,
+          e.description,
+          e.duration_minutes,
+          e.passing_score,
+          e.show_result,
+          e.show_answers_after_submit,
+          e.is_active,
+          e.sort_order
+        FROM exams e
+        WHERE e.id = $1
+      `,
+      [id],
+    );
+
+    return result.rows[0] ?? null;
+  };
+
+
+  // xóa 
+  const deleteQuestionById = async (questionId) => {
+  const client = await fastify.db.connect();
+
+  try {
+    await client.query("BEGIN");
+
+    // Bước 1: Xóa các đáp án thuộc câu hỏi
+    await client.query(
+      `
+        DELETE FROM answers
+        WHERE question_id = $1
+      `,
+      [questionId]
+    );
+
+    // Bước 2: Xóa câu hỏi
+    const result = await client.query(
+      `
+        DELETE FROM questions
+        WHERE id = $1
+        RETURNING id
+      `,
+      [questionId]
+    );
+
+    // Không tìm thấy câu hỏi
+    if (result.rowCount === 0) {
+      await client.query("ROLLBACK");
+      return null;
+    }
+
+    await client.query("COMMIT");
+
+    return result.rows[0];
+
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
+};
+
+
   return {
     getAllExams,
     getExamById,
@@ -653,6 +722,8 @@ const addQuestionsToExam = async (examId, questions) => {
     getExamByIdForAdmin,
     updateExam,
     createExamWithQuestions,
-    addQuestionsToExam
+    addQuestionsToExam,
+    getExamByIdforAdmin1,
+    deleteQuestionById
   };
 }

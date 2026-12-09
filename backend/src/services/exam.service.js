@@ -24,6 +24,12 @@ const getQuestionsByExamId = async (examId) => {
 }
 
 
+
+/// Lấy đề thi theo ID  giành cho admin
+  const getExamByIdForAdmin = async (id) => {
+  const exam = await fastify.examRepository.getExamByIdforAdmin1(id)
+  return exam
+}
 ////
 const getQuestionsWithCorrectAnswersByExamId = async (examId) => {
   const questions= 
@@ -55,7 +61,7 @@ const addQuestionsToExam = async (examId, questions) => {
   );
 };
 // Lấy thông tin đề thi dành cho Admin
-const getExamByIdForAdmin = async (id) => {
+const getExamByIdForAdminService = async (id) => {
   return await fastify.examRepository.getExamByIdForAdmin(id);
 };
 
@@ -198,6 +204,19 @@ const createExamWithQuestions = async (examData, questions) => {
     questions
   );
 };
+
+// xóa câu hỏi và đáp án của 1 câu trong đề thi 
+
+const deleteQuestionByIdService =  async (questionId) =>{
+  const deletedQuestion = await fastify.examRepository.deleteQuestionById(questionId);
+
+  if (!deletedQuestion) {
+    throw new Error('Không tìm thấy câu hỏi cần xóa');
+  }
+
+  return deletedQuestion;
+}
+
   return {
     getAllExams,
     getExamById,
@@ -210,8 +229,9 @@ const createExamWithQuestions = async (examData, questions) => {
     updateExam,
     parseTestText,
     createExamWithQuestions,
-    addQuestionsToExam
-
+    addQuestionsToExam,
+    getExamByIdForAdminService,
+    deleteQuestionByIdService,
     
   }
 }

@@ -18,12 +18,20 @@ const examQuestionAdminSlice = createSlice({
   },
 
   reducers: {
+    // Xóa danh sách câu hỏi khi chuyển đề thi
     clearExamQuestionsAdmin: (state) => {
       state.exam = null
       state.questions = []
       state.loading = false
       state.updating = false
       state.error = null
+    },
+
+    // Xóa câu hỏi khỏi Redux ngay sau khi API thành công
+    removeQuestion: (state, action) => {
+      state.questions = state.questions.filter(
+        (question) => String(question.id) !== String(action.payload)
+      )
     },
   },
 
@@ -64,7 +72,9 @@ const examQuestionAdminSlice = createSlice({
   },
 })
 
-export const { clearExamQuestionsAdmin } =
-  examQuestionAdminSlice.actions
+export const {
+  clearExamQuestionsAdmin,
+  removeQuestion,
+} = examQuestionAdminSlice.actions
 
 export default examQuestionAdminSlice.reducer

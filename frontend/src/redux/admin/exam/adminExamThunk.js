@@ -63,3 +63,37 @@ export const updateQuestionAdmin = createAsyncThunk(
     }
   }
 )
+
+
+
+export const DeleteQuestionAdmin = createAsyncThunk(
+  'examQuestionAdmin/deleteQuestionAdmin',
+  async (questionId, { rejectWithValue }) => {
+    try {
+      const token = localStorage.getItem('token');
+
+      const response = await fetch(
+        `${import.meta.env.VITE_API_URL}/api/admin/questions/${questionId}`,
+        {
+          method: 'DELETE',
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        return rejectWithValue(
+          result.message || 'Xóa câu hỏi thất bại'
+        );
+      }
+
+      return result.data;
+    } catch (error) {
+      return rejectWithValue(error.message);
+    }
+  }
+);
+
