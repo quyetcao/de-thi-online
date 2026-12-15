@@ -27,6 +27,7 @@ export default function Register() {
     username: '',
     email: '',
     password: '',
+    status:'active'
   })
 
   // Trạng thái gửi dữ liệu

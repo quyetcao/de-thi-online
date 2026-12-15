@@ -11,7 +11,7 @@ export default async function authService(fastify) {
 
   // ĐĂNG KÝ TÀI KHOẢN
   const register = async (data = {}) => {
-    const { username, email, password, fullName } = data
+    const { username, email, password, fullName} = data
 
     // 1. Kiểm tra dữ liệu
     if (
@@ -155,10 +155,45 @@ export default async function authService(fastify) {
 
   return user;
 };
+
+
+// CẬP NHẬT NGƯỜI DÙNG
+const updateUser = async (id, data) => {
+  // 1. Kiểm tra người dùng có tồn tại không
+  const user = await fastify.authRepository.findUserById(id);
+
+  if (!user) {
+    throw createError('Không tìm thấy người dùng', 404);
+  }
+
+  // 2. Chuẩn bị dữ liệu cập nhật
+  const updateData = {
+    username: data.username,
+    email: data.email,
+    full_name: data.full_name,
+    status: data.status,
+  };
+
+  // 3. Nếu có nhập mật khẩu mới thì mã hóa mật khẩu
+  if (data.password && data.password.trim() !== '') {
+    updateData.password = await bcrypt.hash(data.password, 10);
+  }
+
+  // 4. Gọi Repository cập nhật Database
+  const updatedUser = await fastify.authRepository.updateUser(
+    id,
+    updateData
+  );
+
+  // 5. Trả kết quả
+  return updatedUser;
+};
+
   return {
     register,
     login,
     getAllUser,
-    deleteUser
+    deleteUser,
+    updateUser
   }
 }
