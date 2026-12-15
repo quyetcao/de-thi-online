@@ -28,6 +28,7 @@ import {
   Menu as MenuIcon,
   Close,
 } from '@mui/icons-material'
+import KeyboardReturnIcon from '@mui/icons-material/KeyboardReturn';
 
 import { NavLink } from 'react-router-dom'
 
@@ -41,6 +42,7 @@ const menuItems = [
   { title: 'Quản lý bậc học', path: '/admin/levels', icon: <MenuBook /> },
   { title: 'Quản lý đề thi', path: '/admin/exams', icon: <Assignment /> },
   { title: 'Quản lý điểm', path: '/admin/scores', icon: <BarChart /> },
+   { title: 'Về Trang Chủ ', path: '/', icon: <KeyboardReturnIcon /> },
 ]
 
 export default function AdminSidebar({ open, setOpen }) {

@@ -91,7 +91,7 @@ export default async function examAttemptRoutes(fastify) {
   );
 
 
-  // API nộp bài thi
+   // API nộp bài thi
   fastify.post(
     '/api/exam-attempts/:attemptId/submit',
     {
@@ -110,15 +110,17 @@ export default async function examAttemptRoutes(fastify) {
 
         const { answers } = request.body || {};
 
-        // Lấy ID người dùng từ JWT
         const userId = Number(request.user.id);
 
-        const result = await fastify.examAttemptService.submitAttempt({
-          attemptId,
-          userId,
-          answers,
-        });
+        // BƯỚC 1: Nộp bài và chấm điểm
+        const result =
+          await fastify.examAttemptService.submitAttempt({
+            attemptId,
+            userId,
+            answers,
+          });
 
+        // BƯỚC 2: Kiểm tra bài thi hết hạn
         if (result.status === 'expired') {
           return reply.code(409).send({
             success: false,
@@ -127,6 +129,44 @@ export default async function examAttemptRoutes(fastify) {
           });
         }
 
+        // BƯỚC 3: Phát sự kiện realtime cho Admin
+        if (result.status === 'submitted' && fastify.io) {
+          try {
+            // Lấy dữ liệu đầy đủ giống danh sách quản lý điểm
+            const examAttempts =
+              await fastify.examAttemptService
+                .getAllExamAttemptByExamIDService(
+                  result.attempt.exam_id
+                );
+
+            // Tìm đúng bài thi vừa nộp
+            const submittedAttempt = examAttempts.find(
+              (item) =>
+                Number(item.id) === Number(result.attempt.id)
+            );
+
+            if (submittedAttempt) {
+              fastify.io.to('admin-room').emit(
+                'exam-submitted',
+                {
+                  attempt: submittedAttempt,
+                }
+              );
+
+              fastify.log.info(
+                `Realtime: Bài thi ${attemptId} đã được gửi đến Admin`
+              );
+            }
+          } catch (socketError) {
+            // Không để lỗi realtime làm hỏng API nộp bài
+            fastify.log.error(
+              socketError,
+              'Lỗi phát sự kiện realtime'
+            );
+          }
+        }
+
+        // BƯỚC 4: Trả kết quả về người dùng
         return reply.code(200).send({
           success: true,
           message: 'Nộp bài thành công',
@@ -145,7 +185,6 @@ export default async function examAttemptRoutes(fastify) {
       }
     }
   );
-
   //Api lấy thông tin user đã làm bài thi để thống kê theo ID
   
 fastify.get(

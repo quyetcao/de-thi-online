@@ -45,3 +45,39 @@ export const deleteUser = createAsyncThunk(
     }
   }
 );
+
+export const updateUser = createAsyncThunk(
+  'users/updateUser',
+  async (userData, { rejectWithValue }) => {
+    try {
+      const token = localStorage.getItem('token');
+
+      const { id, ...data } = userData;
+
+      const response = await fetch(
+        `${import.meta.env.VITE_API_URL}/api/users/${id}/update`,
+        {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify(data),
+        }
+      );
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        return rejectWithValue(
+          result.message || 'Cập nhật người dùng thất bại'
+        );
+      }
+
+      return result.data;
+
+    } catch (error) {
+      return rejectWithValue(error.message);
+    }
+  }
+)

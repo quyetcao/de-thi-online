@@ -29,6 +29,7 @@ import {
   Assignment,
   Visibility,
 } from "@mui/icons-material";
+import { io } from "socket.io-client";
 
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
@@ -128,6 +129,71 @@ const ExamResults = () => {
     fetchExams();
     fetchAllExams(selectedExam);
   }, [selectedExam]);
+
+// Kết nối Socket.IO để nhận điểm thi realtime
+useEffect(() => {
+  // Lấy JWT token đã lưu khi đăng nhập
+  const token = localStorage.getItem("token");
+
+  if (!token) {
+    console.error("Không tìm thấy token đăng nhập");
+    return;
+  }
+
+  // Kết nối đến Backend
+  const socket = io(API_URL, {
+    auth: {
+      token,
+    },
+  });
+
+  // Kiểm tra kết nối
+  socket.on("connect", () => {
+    console.log("Đã kết nối Socket.IO:", socket.id);
+  });
+
+  // Lỗi kết nối
+  socket.on("connect_error", (error) => {
+    console.error("Lỗi kết nối Socket.IO:", error.message);
+  });
+
+  // Lắng nghe khi có học viên nộp bài
+  socket.on("exam-submitted", ({ attempt }) => {
+    if (!attempt) return;
+
+    // Chỉ cập nhật nếu học viên thi đúng đề đang được chọn
+    if (Number(attempt.exam_id) !== Number(selectedExam)) {
+      return;
+    }
+
+    setallusertest((prev) => {
+      // Kiểm tra bài thi đã tồn tại chưa
+      const existingIndex = prev.findIndex(
+        (item) => Number(item.id) === Number(attempt.id)
+      );
+
+      // Nếu đã có thì cập nhật dữ liệu
+      if (existingIndex !== -1) {
+        return prev.map((item) =>
+          Number(item.id) === Number(attempt.id)
+            ? { ...item, ...attempt }
+            : item
+        );
+      }
+
+      // Nếu chưa có thì thêm bài thi mới lên đầu danh sách
+      return [attempt, ...prev];
+    });
+
+    console.log("Đã nhận kết quả thi mới:", attempt);
+  });
+
+  // Ngắt kết nối khi rời trang hoặc đổi đề thi
+  return () => {
+    socket.disconnect();
+  };
+}, [selectedExam]);
+
 
 
 function formatIsoDate(isoStr) {

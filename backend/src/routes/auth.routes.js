@@ -135,5 +135,65 @@ export default async function authRoutes(fastify) {
   }
 );
 
+  // =================================
+  // Update User
+  // =================================
+
+fastify.put(
+  "/api/users/:id/update",
+  {
+    preHandler: [
+      fastify.authenticate,
+      fastify.authorizeRoles('admin'),
+    ],
+  },
+  async (request, reply) => {
+    try {
+      const { id } = request.params;
+
+      // Kiểm tra ID
+      if (!id || !Number.isInteger(Number(id)) || Number(id) <= 0) {
+        return reply.code(400).send({
+          success: false,
+          message: "ID người dùng không hợp lệ",
+        });
+      }
+
+      // Lấy dữ liệu từ Frontend
+      const {
+        username,
+        email,
+        full_name,
+        password,
+        status,
+      } = request.body || {};
+
+      // Gọi Service
+      const user = await fastify.authService.updateUser(id, {
+        username,
+        email,
+        full_name,
+        password,
+        status,
+      });
+
+      return reply.send({
+        success: true,
+        message: "Cập nhật người dùng thành công",
+        data: user,
+      });
+
+    } catch (error) {
+      fastify.log.error(error);
+
+      return reply.code(error.statusCode || 500).send({
+        success: false,
+        message: error.message || "Cập nhật người dùng thất bại",
+      });
+    }
+  }
+);
+
+
 }
 

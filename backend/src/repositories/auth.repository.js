@@ -48,15 +48,17 @@ export default async function authRepository(fastify) {
           email,
           password_hash,
           full_name,
-          role
+          role,
+          status
         )
-        VALUES ($1, $2, $3, $4, 'user')
+        VALUES ($1, $2, $3, $4, 'user', 'active')
         RETURNING
           id,
           username,
           email,
           full_name,
           role,
+          status,
           created_at
       `,
       [username, email, passwordHash, fullName]
@@ -94,12 +96,51 @@ export default async function authRepository(fastify) {
 
   return result.rows[0];
 };
+// TÌM NGƯỜI DÙNG THEO ID
+const findUserById = async (id) => {
+  const result = await fastify.db.query(
+    `SELECT id, username, email, full_name, role, status
+     FROM users
+     WHERE id = $1`,
+    [id]
+  );
+
+  return result.rows[0] || null;
+};
+
+// CẬP NHẬT NGƯỜI DÙNG
+const updateUser = async (id, data) => {
+  const result = await fastify.db.query(
+    `UPDATE users
+     SET
+       username = $1,
+       email = $2,
+       full_name = $3,
+       status = $4,
+       password_hash = COALESCE($5, password_hash)
+     WHERE id = $6
+     RETURNING id, username, email, full_name, role, status, created_at`,
+    [
+      data.username,
+      data.email,
+      data.full_name,
+      data.status,
+      data.password || null,
+      id,
+    ]
+  );
+
+  return result.rows[0] || null;
+};
+
   return {
     findUserByUsernameOrEmail,
     findExistingUser,
     createUser,
     getAllUser,
-    deleteUserById
+    deleteUserById,
+    findUserById,
+    updateUser
   };
 }
 

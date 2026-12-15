@@ -34,8 +34,13 @@ import {
   Visibility,
 } from "@mui/icons-material";
 import { useDispatch, useSelector } from "react-redux";
-import { deleteUser, fetchAllUser } from "../../../../redux/user/userThunk";
-import { toast } from 'react-toastify';
+import {
+  deleteUser,
+  fetchAllUser,
+  updateUser,
+} from "../../../../redux/user/userThunk";
+import { toast } from "react-toastify";
+import EditUserDialog from "./EditUserDialog";
 
 export default function UserManagement() {
   const dispatch = useDispatch();
@@ -46,8 +51,7 @@ export default function UserManagement() {
 
   useEffect(() => {
     dispatch(fetchAllUser());
-  }, [dispatch,userid]);
-
+  }, [dispatch, userid]);
 
   const totalUsers = items.length;
 
@@ -89,15 +93,43 @@ export default function UserManagement() {
   ];
 
   const handleDelete = async (userId) => {
-  const result = await dispatch(deleteUser(userId));
+    const result = await dispatch(deleteUser(userId));
 
-  if (deleteUser.fulfilled.match(result)) {
+    if (deleteUser.fulfilled.match(result)) {
       toast.success("Xóa người dùng thành công!");
-      setuserid(userId)
-  } else {
-    console.log(result.payload);
-  }
-};
+      setuserid(userId);
+    } else {
+      console.log(result.payload);
+    }
+  };
+
+  const [openEdit, setOpenEdit] = useState(false);
+  const [selectedUser, setSelectedUser] = useState(null);
+
+  const handleEdit = (user) => {
+    setSelectedUser(user);
+    setOpenEdit(true);
+  };
+  //update user
+  // CẬP NHẬT NGƯỜI DÙNG
+  const handleUpdateUser = async (data) => {
+    try {
+      // Gọi API cập nhật người dùng
+      await dispatch(updateUser(data)).unwrap();
+
+      // Đóng popup
+      setOpenEdit(false);
+
+      // Tải lại danh sách người dùng
+      await dispatch(fetchAllUser()).unwrap();
+
+      toast.success("Cập nhật người dùng thành công!");
+    } catch (error) {
+      console.error("Lỗi cập nhật người dùng:", error);
+
+      toast.error(error || "Cập nhật người dùng thất bại!");
+    }
+  };
 
   return (
     <Box sx={{ width: "100%", minWidth: 0 }}>
@@ -369,20 +401,30 @@ export default function UserManagement() {
                       </Tooltip>
 
                       <Tooltip title="Chỉnh sửa">
-                        <IconButton color="primary" size="small">
+                        <IconButton
+                          color="primary"
+                          size="small"
+                          onClick={() => handleEdit(user)}
+                        >
                           <Edit fontSize="small" />
                         </IconButton>
                       </Tooltip>
 
-                        {user.role === "admin" ? (
-                    <p></p>
-                    ) : (
-                       <Tooltip title="Xóa">
-                        <IconButton color="error" size="small" onClick={() => {handleDelete(user.id)}}>
-                          <Delete fontSize="small" />
-                        </IconButton>
-                      </Tooltip>
-                    )}
+                      {user.role === "admin" ? (
+                        <p></p>
+                      ) : (
+                        <Tooltip title="Xóa">
+                          <IconButton
+                            color="error"
+                            size="small"
+                            onClick={() => {
+                              handleDelete(user.id);
+                            }}
+                          >
+                            <Delete fontSize="small" />
+                          </IconButton>
+                        </Tooltip>
+                      )}
                     </Stack>
                   </TableCell>
                 </TableRow>
@@ -405,6 +447,12 @@ export default function UserManagement() {
           </Typography>
         </Box>
       </Paper>
+      <EditUserDialog
+        open={openEdit}
+        onClose={() => setOpenEdit(false)}
+        user={selectedUser}
+        onSave={handleUpdateUser}
+      />
     </Box>
   );
 }
