@@ -31,6 +31,8 @@ import {
   Visibility,
 } from "@mui/icons-material";
 
+import { getQuestionCount } from "../../../../services/adminApi";
+
 // Địa chỉ backend
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
 
@@ -72,7 +74,21 @@ export default function ExamManagement() {
         throw new Error(result.message || "Không thể tải danh sách đề thi");
       }
 
-      setExams(result.data || []);
+      const list = result.data || [];
+
+      setExams(list);
+
+      // Đếm câu hỏi của từng đề; lỗi thì hiện dấu gạch
+      const counts = await Promise.all(
+        list.map((exam) => getQuestionCount(exam.id).catch(() => null)),
+      );
+
+      setExams(
+        list.map((exam, index) => ({
+          ...exam,
+          question_count: counts[index],
+        })),
+      );
     } catch (err) {
       setError(err.message);
     } finally {
@@ -402,7 +418,7 @@ function ExamCard({ exam, onEdit, onManageQuestions }) {
 
             <InfoItem
               icon={<Quiz />}
-              label={`${exam.question_count ?? 0} câu hỏi`}
+              label={`${exam.question_count ?? "—"} câu hỏi`}
             />
 
             <InfoItem
