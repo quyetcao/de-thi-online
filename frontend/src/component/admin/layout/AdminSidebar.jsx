@@ -17,11 +17,7 @@ import {
 
 import {
   Dashboard,
-  Settings,
-  Image,
   People,
-  Article,
-  School,
   MenuBook,
   Assignment,
   BarChart,
@@ -34,11 +30,8 @@ import { NavLink } from 'react-router-dom'
 
 const menuItems = [
   { title: 'Dashboard', path: '/admin', icon: <Dashboard /> },
-  { title: 'Quản lý chung', path: '/admin/general', icon: <Settings /> },
-  { title: 'Quản lý banner', path: '/admin/banners', icon: <Image /> },
+  // Tạm ẩn các mục chưa làm xong: general, banners, posts, sectors
   { title: 'Quản lý người dùng', path: '/admin/users', icon: <People /> },
-  { title: 'Quản lý bài viết', path: '/admin/posts', icon: <Article /> },
-  { title: 'Quản lý ngành học', path: '/admin/sectors', icon: <School /> },
   { title: 'Quản lý bậc học', path: '/admin/levels', icon: <MenuBook /> },
   { title: 'Quản lý đề thi', path: '/admin/exams', icon: <Assignment /> },
   { title: 'Quản lý điểm', path: '/admin/scores', icon: <BarChart /> },

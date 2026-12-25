@@ -24,6 +24,8 @@ import {
   Save,
 } from "@mui/icons-material";
 
+import { adminGet, getQuestionCount } from "../../../../services/adminApi";
+
 const API_URL =
   import.meta.env.VITE_API_URL || "http://localhost:3000";
 
@@ -82,7 +84,12 @@ const EditExam = () => {
       throw new Error(result.message || "Không thể tải thông tin đề thi");
     }
 
-    const exam = result.data;
+    // API chi tiết không trả level_id nên lấy từ danh sách đề
+    const exams = await adminGet("/api/admin/exams");
+    const exam = {
+      ...exams.find((item) => String(item.id) === String(id)),
+      ...result.data,
+    };
 
     setFormData({
       title: exam.title || "",
@@ -92,7 +99,9 @@ const EditExam = () => {
       passing_score: exam.passing_score ?? 5,
       is_active: exam.is_active,
       show_result: exam.show_result,
-      show_answers_after_submit: exam.show_answers_after_submit,
+      // Dữ liệu cũ có thể bật xem đáp án trong khi tắt kết quả
+      show_answers_after_submit:
+        exam.show_result && exam.show_answers_after_submit,
     });
   };
 
@@ -138,6 +147,12 @@ const EditExam = () => {
       setSaving(true);
       setError("");
       setSuccess("");
+
+      if (formData.is_active && (await getQuestionCount(id)) === 0) {
+        throw new Error(
+          "Đề thi chưa có câu hỏi nên chưa thể kích hoạt. Hãy lưu ở dạng bản nháp và thêm câu hỏi trước.",
+        );
+      }
 
       const token = getToken();
 
@@ -232,7 +247,7 @@ const EditExam = () => {
 
           <Grid container spacing={3}>
             {/* Tên đề thi */}
-            <Grid item xs={12}>
+            <Grid size={12}>
               <TextField
                 fullWidth
                 required
@@ -244,7 +259,7 @@ const EditExam = () => {
             </Grid>
 
             {/* Mô tả */}
-            <Grid item xs={12}>
+            <Grid size={12}>
               <TextField
                 fullWidth
                 multiline
@@ -257,7 +272,7 @@ const EditExam = () => {
             </Grid>
 
             {/* Bậc học */}
-            <Grid item xs={12} md={6}>
+            <Grid size={{ xs: 12, md: 6 }}>
               <FormControl fullWidth required>
                 <InputLabel>Bậc học</InputLabel>
 
@@ -277,7 +292,7 @@ const EditExam = () => {
             </Grid>
 
             {/* Thời gian */}
-            <Grid item xs={12} md={6}>
+            <Grid size={{ xs: 12, md: 6 }}>
               <TextField
                 fullWidth
                 required
@@ -291,7 +306,7 @@ const EditExam = () => {
             </Grid>
 
             {/* Điểm đạt */}
-            <Grid item xs={12} md={6}>
+            <Grid size={{ xs: 12, md: 6 }}>
               <TextField
                 fullWidth
                 required

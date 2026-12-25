@@ -222,10 +222,9 @@ export default function ExamTaking() {
 
     if (attempt.status !== "in_progress") return;
 
-    // Chuyển thời điểm hết hạn thành timestamp
-    const expiresAt = new Date(
-      attempt.expires_at
-    ).getTime();
+    // Nộp sớm 5 giây, vì backend từ chối bài gửi đúng lúc hết giờ
+    const expiresAt =
+      new Date(attempt.expires_at).getTime() - 5000;
 
     if (Number.isNaN(expiresAt)) return;
 

@@ -78,6 +78,9 @@ export default function CreateExam() {
     setFormData((prev) => ({
       ...prev,
       [name]: type === "checkbox" ? checked : value,
+      ...(name === "show_result" && !checked
+        ? { show_answers_after_submit: false }
+        : {}),
     }));
   };
 
@@ -89,6 +92,13 @@ export default function CreateExam() {
       setSaving(true);
       setError("");
       setSuccess("");
+
+      // Đề mới tạo luôn chưa có câu hỏi
+      if (formData.is_active) {
+        throw new Error(
+          "Đề thi chưa có câu hỏi nên chưa thể kích hoạt. Hãy lưu ở dạng bản nháp và thêm câu hỏi trước.",
+        );
+      }
 
       const payload = {
         ...formData,

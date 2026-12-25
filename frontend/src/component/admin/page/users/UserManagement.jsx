@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Box,
   Typography,
@@ -41,23 +41,49 @@ import {
 } from "../../../../redux/user/userThunk";
 import { toast } from "react-toastify";
 import EditUserDialog from "./EditUserDialog";
+import AddUserDialog from "./AddUserDialog";
+import UserDetailDialog from "./UserDetailDialog";
+import { formatDate } from "../../../../utils/formatDate";
 
 export default function UserManagement() {
   const dispatch = useDispatch();
   const [userid, setuserid] = useState();
 
   // 2. Lấy danh sách và trạng thái từ Redux
-  const { items = [], loading, error } = useSelector((state) => state.listUser);
+  const { items = [], error } = useSelector((state) => state.listUser);
 
   useEffect(() => {
     dispatch(fetchAllUser());
   }, [dispatch, userid]);
 
+  // Tìm kiếm và lọc
+  const [search, setSearch] = useState("");
+  const [roleFilter, setRoleFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useState("all");
+  const [openAdd, setOpenAdd] = useState(false);
+  const [viewingUser, setViewingUser] = useState(null);
+
+  const filteredUsers = useMemo(() => {
+    const keyword = search.toLowerCase().trim();
+
+    return items.filter((user) => {
+      const matchSearch = [user.full_name, user.username, user.email].some(
+        (value) => value?.toLowerCase().includes(keyword),
+      );
+      const matchRole = roleFilter === "all" || user.role === roleFilter;
+      const matchStatus =
+        statusFilter === "all" ||
+        (user.status === "active") === (statusFilter === "active");
+
+      return matchSearch && matchRole && matchStatus;
+    });
+  }, [items, search, roleFilter, statusFilter]);
+
   const totalUsers = items.length;
 
   const activeUsers = items.filter((user) => user.status === "active").length;
 
-  const lockedUsers = items.filter((user) => user.status === "banned").length;
+  const lockedUsers = items.filter((user) => user.status !== "active").length;
 
   const adminUsers = items.filter((user) => user.role === "admin").length;
 
@@ -93,13 +119,15 @@ export default function UserManagement() {
   ];
 
   const handleDelete = async (userId) => {
+    if (!window.confirm("Bạn có chắc muốn xóa người dùng này không?")) return;
+
     const result = await dispatch(deleteUser(userId));
 
     if (deleteUser.fulfilled.match(result)) {
       toast.success("Xóa người dùng thành công!");
       setuserid(userId);
     } else {
-      console.log(result.payload);
+      toast.error(result.payload || "Xóa người dùng thất bại!");
     }
   };
 
@@ -154,6 +182,7 @@ export default function UserManagement() {
         <Button
           variant="contained"
           startIcon={<PersonAdd />}
+          onClick={() => setOpenAdd(true)}
           sx={{
             textTransform: "none",
             borderRadius: 2,
@@ -247,8 +276,9 @@ export default function UserManagement() {
               <TextField
                 size="small"
                 placeholder="Tìm kiếm người dùng..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
                 InputProps={{
-                  readOnly: true,
                   startAdornment: (
                     <InputAdornment position="start">
                       <Search fontSize="small" />
@@ -262,11 +292,9 @@ export default function UserManagement() {
                 select
                 size="small"
                 label="Vai trò"
-                value="all"
+                value={roleFilter}
+                onChange={(e) => setRoleFilter(e.target.value)}
                 sx={{ minWidth: 140 }}
-                slotProps={{
-                  select: { readOnly: true },
-                }}
               >
                 <MenuItem value="all">Tất cả</MenuItem>
                 <MenuItem value="admin">Quản trị viên</MenuItem>
@@ -277,11 +305,9 @@ export default function UserManagement() {
                 select
                 size="small"
                 label="Trạng thái"
-                value="all"
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
                 sx={{ minWidth: 140 }}
-                slotProps={{
-                  select: { readOnly: true },
-                }}
               >
                 <MenuItem value="all">Tất cả</MenuItem>
                 <MenuItem value="active">Hoạt động</MenuItem>
@@ -311,7 +337,15 @@ export default function UserManagement() {
             </TableHead>
 
             <TableBody>
-              {items.map((user) => (
+              {filteredUsers.length === 0 && (
+                <TableRow>
+                  <TableCell colSpan={5} align="center">
+                    {error || "Không tìm thấy người dùng phù hợp"}
+                  </TableCell>
+                </TableRow>
+              )}
+
+              {filteredUsers.map((user) => (
                 <TableRow
                   key={user.id}
                   hover
@@ -331,7 +365,7 @@ export default function UserManagement() {
                           fontWeight: 700,
                         }}
                       >
-                        {user.full_name.charAt(0)}
+                        {(user.full_name || user.username || "?").charAt(0)}
                       </Avatar>
 
                       <Box>
@@ -364,7 +398,7 @@ export default function UserManagement() {
                   </TableCell>
 
                   {/* NGÀY THAM GIA */}
-                  <TableCell>{user.created_at}</TableCell>
+                  <TableCell>{formatDate(user.created_at)}</TableCell>
 
                   {/* TRẠNG THÁI */}
                   <TableCell>
@@ -395,7 +429,11 @@ export default function UserManagement() {
                       spacing={0.5}
                     >
                       <Tooltip title="Xem chi tiết">
-                        <IconButton color="info" size="small">
+                        <IconButton
+                          color="info"
+                          size="small"
+                          onClick={() => setViewingUser(user)}
+                        >
                           <Visibility fontSize="small" />
                         </IconButton>
                       </Tooltip>
@@ -443,10 +481,19 @@ export default function UserManagement() {
           }}
         >
           <Typography variant="body2" color="text.secondary">
-            Đang hiển thị 5 người dùng
+            Đang hiển thị {filteredUsers.length}/{totalUsers} người dùng
           </Typography>
         </Box>
       </Paper>
+      <AddUserDialog
+        open={openAdd}
+        onClose={() => setOpenAdd(false)}
+        onCreated={() => dispatch(fetchAllUser())}
+      />
+      <UserDetailDialog
+        user={viewingUser}
+        onClose={() => setViewingUser(null)}
+      />
       <EditUserDialog
         open={openEdit}
         onClose={() => setOpenEdit(false)}

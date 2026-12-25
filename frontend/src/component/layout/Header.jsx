@@ -314,7 +314,7 @@ export default function Header() {
                   </Typography>
 
                   {user.role === "admin" && (
-                    <Link href="/admin" underline="none">
+                    <Link href="/admin" underline="always" sx={{ color: "white" }}>
                       Quản trị
                     </Link>
                   )}
