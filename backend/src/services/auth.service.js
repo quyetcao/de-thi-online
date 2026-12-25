@@ -121,6 +121,11 @@ export default async function authService(fastify) {
       throw createError('Tài khoản hoặc mật khẩu không chính xác', 401)
     }
 
+    // Tài khoản đã khóa thì không cho đăng nhập
+    if (user.status && user.status !== 'active') {
+      throw createError('Tài khoản đã bị khóa', 403)
+    }
+
     // Tạo JWT
     const token = fastify.jwt.sign({
       id: user.id,

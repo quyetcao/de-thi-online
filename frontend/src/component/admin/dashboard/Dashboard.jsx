@@ -1,5 +1,8 @@
 
+import { useEffect, useState } from 'react'
+
 import {
+  Alert,
   Grid,
   Card,
   CardContent,
@@ -14,34 +17,62 @@ import {
   BarChart,
 } from '@mui/icons-material'
 
+const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000'
+
 const statistics = [
   {
     title: 'Tổng người dùng',
-    value: '1.250',
+    key: 'users',
     icon: <People />,
     color: '#3b82f6',
   },
   {
     title: 'Ngành học',
-    value: '3',
+    key: 'sectors',
     icon: <School />,
     color: '#10b981',
   },
   {
     title: 'Tổng đề thi',
-    value: '86',
+    key: 'exams',
     icon: <Assignment />,
     color: '#f59e0b',
   },
   {
     title: 'Lượt làm bài',
-    value: '3.680',
+    key: 'submitted_attempts',
     icon: <BarChart />,
     color: '#8b5cf6',
   },
 ]
 
 export default function Dashboard() {
+  const [stats, setStats] = useState(null)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    const loadStats = async () => {
+      try {
+        const response = await fetch(`${API_URL}/api/admin/stats`, {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem('token')}`,
+          },
+        })
+        const result = await response.json()
+
+        if (!response.ok || !result.success) {
+          throw new Error(result.message || 'Không thể tải số liệu')
+        }
+
+        setStats(result.data)
+      } catch (err) {
+        setError(err.message)
+      }
+    }
+
+    loadStats()
+  }, [])
+
   return (
     <Box
       sx={{
@@ -79,6 +110,12 @@ export default function Dashboard() {
           Tổng quan hoạt động hệ thống QUẢN LÝ WEB GĐPT MỸ LỢI
         </Typography>
       </Box>
+
+      {error && (
+        <Alert severity="error" sx={{ mb: 2 }}>
+          {error}
+        </Alert>
+      )}
 
       {/* THỐNG KÊ */}
       <Grid container spacing={{ xs: 1.5, sm: 2, md: 2.5 }}>
@@ -144,7 +181,9 @@ export default function Dashboard() {
                         },
                       }}
                     >
-                      {item.value}
+                      {stats
+                        ? Number(stats[item.key]).toLocaleString('vi-VN')
+                        : '—'}
                     </Typography>
                   </Box>
 

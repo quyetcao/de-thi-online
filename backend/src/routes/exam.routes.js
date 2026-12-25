@@ -308,6 +308,14 @@ fastify.post(
       })
     }
 
+    // Đề mới tạo luôn chưa có câu hỏi
+    if (is_active) {
+      return reply.code(400).send({
+        success: false,
+        message: 'Đề thi chưa có câu hỏi nên chưa thể kích hoạt. Hãy lưu ở dạng bản nháp và thêm câu hỏi trước.',
+      })
+    }
+
     const exam = await fastify.examService.createExam({
       title: title.trim(),
       description: description?.trim() || '',
@@ -443,6 +451,18 @@ fastify.put(
         success: false,
         message: "Muốn hiển thị đáp án thì phải bật hiển thị kết quả",
       });
+    }
+
+    // Không cho kích hoạt đề chưa có câu hỏi
+    if (is_active) {
+      const current = await fastify.examService.getExamByIdForAdmin(id);
+
+      if (current && current.question_count === 0) {
+        return reply.code(400).send({
+          success: false,
+          message: "Đề thi chưa có câu hỏi nên chưa thể kích hoạt. Hãy lưu ở dạng bản nháp và thêm câu hỏi trước.",
+        });
+      }
     }
 
     const exam = await fastify.examService.updateExam(id, {

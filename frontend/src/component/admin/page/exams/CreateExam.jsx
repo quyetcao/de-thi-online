@@ -78,6 +78,9 @@ export default function CreateExam() {
     setFormData((prev) => ({
       ...prev,
       [name]: type === "checkbox" ? checked : value,
+      ...(name === "show_result" && !checked
+        ? { show_answers_after_submit: false }
+        : {}),
     }));
   };
 

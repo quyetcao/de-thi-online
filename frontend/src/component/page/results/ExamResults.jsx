@@ -30,6 +30,8 @@ import {
   Visibility,
 } from "@mui/icons-material";
 import { io } from "socket.io-client";
+import AttemptDetailDialog from "./AttemptDetailDialog";
+import { formatDate } from "../../../utils/formatDate";
 
 
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
@@ -37,6 +39,7 @@ const ExamResults = () => {
   const [selectedExam, setSelectedExam] = useState(1);
   const [search, setSearch] = useState("");
    const [searchday, setSearchday] = useState("");
+  const [viewingAttempt, setViewingAttempt] = useState(null);
 
 
   // const averageScore = results.length
@@ -196,17 +199,6 @@ useEffect(() => {
 
 
 
-function formatIsoDate(isoStr) {
-  const date = new Date(isoStr);
-  if (Number.isNaN(date.getTime())) return null;
-
-  return new Intl.DateTimeFormat('vi-VN', {
-    dateStyle: 'short',
-    timeStyle: 'short',
-    timeZone: 'Asia/Ho_Chi_Minh'
-  }).format(date);
-}
-
 function diffIsoDates(startIso, endIso) {
   const start = new Date(startIso);
   const end = new Date(endIso);
@@ -251,29 +243,46 @@ const filteredResults = allusertest.filter((item) => {
 });
 
 
-const formatDateVN = (date) => {
-  if (!date) return "";
+// Chỉ tính các bài đã nộp vào thống kê
+const submittedAttempts = allusertest.filter(
+  (item) => item.status === "submitted"
+);
 
-  return new Date(date).toLocaleDateString("vi-VN", {
-    timeZone: "Asia/Ho_Chi_Minh",
-  });
+const passingScore = Number(
+  exams.find((exam) => Number(exam.id) === Number(selectedExam))
+    ?.passing_score ?? 5
+);
+
+const isPassed = (item) => Number(item.score) >= passingScore;
+
+// Nhãn kết quả của một lượt thi
+const getResult = (item) => {
+  if (item.status === "submitted") {
+    return isPassed(item)
+      ? { label: "Đạt", color: "success" }
+      : { label: "Chưa đạt", color: "error" };
+  }
+
+  return item.status === "in_progress" &&
+    new Date(item.expires_at) > new Date()
+    ? { label: "Đang làm bài", color: "info" }
+    : { label: "Chưa nộp bài", color: "default" };
 };
 
-
-const averageScore = allusertest.length
-  ? allusertest.reduce((total, item) => {
-      return total + Number(item.score || 0);
-    }, 0) / allusertest.length
+const averageScore = submittedAttempts.length
+  ? submittedAttempts.reduce((total, item) => total + Number(item.score), 0) /
+    submittedAttempts.length
   : 0;
 
-const maxScore = allusertest.length > 0
-  ? Math.max(...allusertest.map(item => Number(item.score || 0)))
-  : 0;
+const maxScore = Math.max(
+  0,
+  ...submittedAttempts.map((item) => Number(item.score))
+);
 
  const stats = [
     {
-      title: "Tổng lượt thi",
-      value: allusertest ? allusertest.length : 0,
+      title: "Lượt đã nộp bài",
+      value: submittedAttempts.length,
       icon: <People />,
       color: "#1976d2",
       bg: "#e3f2fd",
@@ -293,9 +302,8 @@ const maxScore = allusertest.length > 0
       bg: "#fff3e0",
     },
     {
-      title: "Số người đạt",
-     
-      value: allusertest.filter((item) => item.score >= 5).length,
+      title: "Số lượt đạt",
+      value: submittedAttempts.filter(isPassed).length,
       icon: <Assignment />,
       color: "#7b1fa2",
       bg: "#f3e5f5",
@@ -341,7 +349,7 @@ const maxScore = allusertest.length > 0
       {/* Thống kê */}
       <Grid container spacing={2} sx={{ mb: 3 }}>
         {stats.map((stat, index) => (
-          <Grid item xs={12} sm={6} md={3} key={index}>
+          <Grid size={{ xs: 12, sm: 6, md: 3 }} key={index}>
             <Card sx={{ borderRadius: 3, height: "100%" }}>
               <CardContent>
                 <Box
@@ -413,17 +421,12 @@ const maxScore = allusertest.length > 0
             />
              <TextField
               size="small"
-              placeholder="Tìm theo ngày dd/mm/yyyy"
+              type="date"
+              label="Ngày thi"
               value={searchday}
               onChange={(e) => setSearchday(e.target.value)}
-              sx={{ width: { xs: "100%", sm: 260 } }}
-              InputProps={{
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <Search />
-                  </InputAdornment>
-                ),
-              }}
+              sx={{ width: { xs: "100%", sm: 200 } }}
+              slotProps={{ inputLabel: { shrink: true } }}
             />
           </Box>
 
@@ -454,7 +457,7 @@ const maxScore = allusertest.length > 0
                     <TableCell>
                       <Box display="flex" alignItems="center" gap={1.5}>
                         <Avatar sx={{ bgcolor: "#00a86b" }}>
-                          {item.username.charAt(0)}
+                          {(item.username || "?").charAt(0)}
                         </Avatar>
 
                         <Box>
@@ -467,32 +470,35 @@ const maxScore = allusertest.length > 0
                     </TableCell>
 
                     <TableCell align="center">
-                      {item.correct_answers}
+                      {item.correct_answers ?? "—"}
                     </TableCell>
 
                     <TableCell align="center">
                       <Typography
                         fontWeight={700}
                         color={
-                          item.score >= 8
+                          item.status !== "submitted"
+                            ? "text.secondary"
+                            : item.score >= 8
                             ? "success.main"
-                            : item.score >= 5
+                            : isPassed(item)
                               ? "warning.main"
                               : "error.main"
                         }
                       >
-                        {item.score}
+                        {item.score ?? "—"}
                       </Typography>
                     </TableCell>
 
-                    <TableCell align="center">{diffIsoDates(item.submitted_at,item.started_at)?.text}</TableCell>
+                    <TableCell align="center">{item.submitted_at
+                      ? diffIsoDates(item.started_at, item.submitted_at)?.text
+                      : "—"}</TableCell>
 
-                    <TableCell align="center">{formatDateVN(item.submitted_at)}</TableCell>
+                    <TableCell align="center">{formatDate(item.started_at)}</TableCell>
 
                     <TableCell align="center">
                       <Chip
-                        label={item.score >= 5 ? "Đạt" : "Chưa đạt"}
-                        color={item.score >= 5 ? "success" : "error"}
+                        {...getResult(item)}
                         size="small"
                       />
                     </TableCell>
@@ -502,6 +508,8 @@ const maxScore = allusertest.length > 0
                         size="small"
                         startIcon={<Visibility />}
                         variant="outlined"
+                        disabled={item.status !== "submitted"}
+                        onClick={() => setViewingAttempt(item)}
                       >
                         Xem
                       </Button>
@@ -521,6 +529,11 @@ const maxScore = allusertest.length > 0
           </TableContainer>
         </CardContent>
       </Card>
+
+      <AttemptDetailDialog
+        attempt={viewingAttempt}
+        onClose={() => setViewingAttempt(null)}
+      />
     </Box>
   );
 };

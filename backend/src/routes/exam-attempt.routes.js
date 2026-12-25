@@ -232,7 +232,10 @@ fastify.get(
 fastify.get(
   '/api/exam-attempts/:examid/management',
   {
-    preHandler: fastify.authenticate,
+    preHandler: [
+      fastify.authenticate,
+      fastify.authorizeRoles('admin'),
+    ],
   },
   async (request, reply) => {
     try {
@@ -271,5 +274,52 @@ fastify.get(
 );
 
 
+// ADMIN: Xem chi tiết một bài làm
+fastify.get(
+  '/api/admin/exam-attempts/:attemptId',
+  {
+    preHandler: [
+      fastify.authenticate,
+      fastify.authorizeRoles('admin'),
+    ],
+  },
+  async (request, reply) => {
+    const attemptId = Number(request.params.attemptId);
 
+    if (!Number.isInteger(attemptId) || attemptId <= 0) {
+      return reply.code(400).send({
+        success: false,
+        message: 'ID lượt thi không hợp lệ',
+      });
+    }
+
+    const result =
+      await fastify.examAttemptService.getAttemptDetailForAdmin(attemptId);
+
+    if (!result) {
+      return reply.code(404).send({
+        success: false,
+        message: 'Không tìm thấy lượt thi',
+      });
+    }
+
+    return reply.send({ success: true, data: result });
+  }
+);
+
+// ADMIN: Số liệu tổng quan cho Dashboard
+fastify.get(
+  '/api/admin/stats',
+  {
+    preHandler: [
+      fastify.authenticate,
+      fastify.authorizeRoles('admin'),
+    ],
+  },
+  async (request, reply) => {
+    const result = await fastify.examAttemptService.getAdminStats();
+
+    return reply.send({ success: true, data: result });
+  }
+);
 }

@@ -311,7 +311,7 @@ export default function ExamTaking() {
 
   if (submitResult?.status === "submitted") {
     const result = submitResult.attempt;
-    const canReview = submitResult.show_result === true;
+    const canReview = submitResult.show_answers === true;
     const reviewAnswers = submitResult.reviewAnswers || [];
 
     return (

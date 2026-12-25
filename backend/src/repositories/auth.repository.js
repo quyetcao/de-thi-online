@@ -9,6 +9,7 @@ export default async function authRepository(fastify) {
           password_hash,
           full_name,
           role,
+          status,
           created_at
         FROM users
         WHERE username = $1 OR email = $1

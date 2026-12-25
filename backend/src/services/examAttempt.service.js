@@ -166,12 +166,22 @@ export default async function examAttemptService(fastify) {
     return  allexamattempt
   }
 
+  // 7. Admin xem chi tiết một bài làm
+  const getAttemptDetailForAdmin = async (attemptId) =>
+    fastify.examAttemptRepository.getAttemptDetailForAdmin(attemptId)
+
+  // 8. Số liệu tổng quan
+  const getAdminStats = async () =>
+    fastify.examAttemptRepository.getAdminStats()
+
   // CÁC HÀM ĐƯỢC CUNG CẤP CHO FASTIFY
   return {
     startAttempt,
     getAttemptById,
     submitAttempt,
     getExamAttemptByUserIdService,
-    getAllExamAttemptByExamIDService
+    getAllExamAttemptByExamIDService,
+    getAttemptDetailForAdmin,
+    getAdminStats
   };
 }

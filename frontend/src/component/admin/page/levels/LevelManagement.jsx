@@ -197,6 +197,7 @@ export default function LevelManagement() {
         method: isEditing ? 'PUT' : 'POST',
         headers: {
           'Content-Type': 'application/json',
+          Authorization: `Bearer ${localStorage.getItem('token')}`,
         },
         body: JSON.stringify({
           name: form.name.trim(),
@@ -237,6 +238,9 @@ export default function LevelManagement() {
         `${API_URL}/api/levels/${level.id}`,
         {
           method: 'DELETE',
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem('token')}`,
+          },
         }
       )
 

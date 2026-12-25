@@ -11,7 +11,6 @@ import {
   Chip,
   Stack,
   Divider,
-  Pagination,
   Dialog,
   DialogTitle,
   DialogContent,
@@ -61,7 +60,7 @@ const QuestionManagement = () => {
 
   const [search, setSearch] = useState("");
 
-  const { questions = [], loading, error } = useSelector(
+  const { exam, questions = [], loading, error } = useSelector(
     (state) => state.examQuestionAdmin,
   );
 
@@ -79,6 +78,8 @@ const QuestionManagement = () => {
   // ==============================
 
 const handleDelete = async (question) => {
+  if (!window.confirm("Bạn có chắc muốn xóa câu hỏi này không?")) return;
+
   try {
     await dispatch(
       DeleteQuestionAdmin(question.id)
@@ -474,7 +475,7 @@ const handleDelete = async (question) => {
           </Typography>
 
           <Typography color="text.secondary" mt={0.5}>
-            Danh sách câu hỏi của đề thi #{examId}
+            {exam?.title || `Đề thi #${examId}`}
           </Typography>
         </Box>
 
@@ -534,8 +535,8 @@ const handleDelete = async (question) => {
             </Typography>
 
             <Chip
-              label="Đang quản lý"
-              color="success"
+              label={exam?.is_active ? "Đang hoạt động" : "Bản nháp"}
+              color={exam?.is_active ? "success" : "default"}
               sx={{ mt: 1 }}
             />
           </Box>
@@ -586,7 +587,7 @@ const handleDelete = async (question) => {
       ) : (
         <Stack spacing={2}>
           {filteredQuestions.length > 0 ? (
-            filteredQuestions.map((question, index) => (
+            filteredQuestions.map((question) => (
               <Paper
                 key={question.id}
                 elevation={0}
@@ -605,7 +606,7 @@ const handleDelete = async (question) => {
                   mb={2}
                 >
                   <Chip
-                    label={`Câu hỏi ${index + 1}`}
+                    label={`Câu hỏi ${questions.indexOf(question) + 1}`}
                     color="primary"
                     variant="outlined"
                   />
@@ -688,22 +689,14 @@ const handleDelete = async (question) => {
               }}
             >
               <Typography color="text.secondary">
-                Không tìm thấy câu hỏi phù hợp.
+                {questions.length === 0
+                  ? "Đề này chưa có câu hỏi."
+                  : "Không tìm thấy câu hỏi phù hợp."}
               </Typography>
             </Paper>
           )}
         </Stack>
       )}
-
-      {/* PHÂN TRANG */}
-      <Stack alignItems="center" mt={4}>
-        <Pagination
-          count={1}
-          page={1}
-          color="primary"
-          shape="rounded"
-        />
-      </Stack>
 
       {/* ================================= */}
       {/* DIALOG THÊM CÂU HỎI */}

@@ -27,7 +27,7 @@ const getQuestionsByExamId = async (examId) => {
 
 /// Lấy đề thi theo ID  giành cho admin
   const getExamByIdForAdmin = async (id) => {
-  const exam = await fastify.examRepository.getExamByIdforAdmin1(id)
+  const exam = await fastify.examRepository.getExamByIdForAdmin(id)
   return exam
 }
 ////

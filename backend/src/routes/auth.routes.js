@@ -96,7 +96,16 @@ export default async function authRoutes(fastify) {
   // API Lấy danh sách User
   // =================================
 
-  fastify.get('/api/listuser', async (request, reply) => {
+  // Chỉ Admin: danh sách này có họ tên và email
+  fastify.get(
+    '/api/listuser',
+    {
+      preHandler: [
+        fastify.authenticate,
+        fastify.authorizeRoles('admin'),
+      ],
+    },
+    async (request, reply) => {
     const users = await fastify.authService.getAllUser()
     return reply.send({
       success: true,

@@ -14,7 +14,8 @@ export default async function examRepository(fastify) {
   l.id AS level_id,
   l.name AS level_name,
   s.id AS sector_id,
-  s.name AS sector_name
+  s.name AS sector_name,
+  (SELECT COUNT(*)::INTEGER FROM questions q WHERE q.exam_id = e.id) AS question_count
 FROM exams e
 JOIN levels l ON l.id = e.level_id
 JOIN sectors s ON s.id = l.sector_id
@@ -45,6 +46,8 @@ ORDER BY
         FROM exams e
         WHERE e.level_id = $1
           AND e.is_active = true
+          -- Đề chưa có câu hỏi thì không hiện cho người thi
+          AND EXISTS (SELECT 1 FROM questions q WHERE q.exam_id = e.id)
            ORDER BY e.sort_order, e.id
       `,
       [levelID],
@@ -364,7 +367,8 @@ const getExamByIdForAdmin = async (id) => {
       e.sort_order,
       l.name AS level_name,
       s.id AS sector_id,
-      s.name AS sector_name
+      s.name AS sector_name,
+      (SELECT COUNT(*)::INTEGER FROM questions q WHERE q.exam_id = e.id) AS question_count
     FROM exams e
     JOIN levels l ON l.id = e.level_id
     JOIN sectors s ON s.id = l.sector_id
@@ -642,30 +646,6 @@ const addQuestionsToExam = async (examId, questions) => {
   }
 };
 
-  // Lấy một đề thi theo ID
-  const getExamByIdforAdmin1 = async (id) => {
-    const result = await fastify.db.query(
-      `
-        SELECT
-          e.id,
-          e.title,
-          e.description,
-          e.duration_minutes,
-          e.passing_score,
-          e.show_result,
-          e.show_answers_after_submit,
-          e.is_active,
-          e.sort_order
-        FROM exams e
-        WHERE e.id = $1
-      `,
-      [id],
-    );
-
-    return result.rows[0] ?? null;
-  };
-
-
   // xóa 
   const deleteQuestionById = async (questionId) => {
   const client = await fastify.db.connect();
@@ -723,7 +703,6 @@ const addQuestionsToExam = async (examId, questions) => {
     updateExam,
     createExamWithQuestions,
     addQuestionsToExam,
-    getExamByIdforAdmin1,
     deleteQuestionById
   };
 }

@@ -1,3 +1,39 @@
+// Từng câu hỏi kèm đáp án đã chọn và đáp án đúng
+const REVIEW_SQL = `
+    SELECT
+      q.id AS question_id,
+      q.question_text,
+
+      selected.id AS selected_answer_id,
+      selected.answer_key AS selected_answer_key,
+      selected.answer_text AS selected_answer_text,
+
+      correct.id AS correct_answer_id,
+      correct.answer_key AS correct_answer_key,
+      correct.answer_text AS correct_answer_text,
+
+      (
+        selected.id = correct.id
+      ) AS is_correct
+
+    FROM questions q
+
+    LEFT JOIN attempt_answers aa
+      ON aa.question_id = q.id
+     AND aa.attempt_id = $1
+
+    LEFT JOIN answers selected
+      ON selected.id = aa.answer_id
+
+    LEFT JOIN answers correct
+      ON correct.question_id = q.id
+     AND correct.is_correct = TRUE
+
+    WHERE q.exam_id = $2
+
+    ORDER BY q.sort_order ASC
+`;
+
 export default async function examAttemptRepository(fastify) {
   // ==========================================
   // 1. TẠO LƯỢT THI
@@ -150,7 +186,9 @@ export default async function examAttemptRepository(fastify) {
             SELECT
         ea.*,
         e.show_result,
-        (ea.expires_at <= NOW()) AS is_expired
+        e.show_answers_after_submit,
+        -- Cho thêm 15 giây để bài tự nộp lúc hết giờ kịp tới máy chủ
+        (ea.expires_at + INTERVAL '15 seconds' <= NOW()) AS is_expired
       FROM exam_attempts ea
       JOIN exams e ON e.id = ea.exam_id
       WHERE ea.id = $1
@@ -301,44 +339,15 @@ export default async function examAttemptRepository(fastify) {
       // Bước 9.1: Lấy đáp án để người dùng xem lại
       let reviewAnswers = [];
 
-      if (attempt.show_result === true) {
-        const reviewResult = await client.query(
-          `
-    SELECT
-      q.id AS question_id,
-      q.question_text,
+      const showAnswers =
+        attempt.show_result === true &&
+        attempt.show_answers_after_submit === true;
 
-      selected.id AS selected_answer_id,
-      selected.answer_key AS selected_answer_key,
-      selected.answer_text AS selected_answer_text,
-
-      correct.id AS correct_answer_id,
-      correct.answer_key AS correct_answer_key,
-      correct.answer_text AS correct_answer_text,
-
-      (
-        selected.id = correct.id
-      ) AS is_correct
-
-    FROM questions q
-
-    LEFT JOIN attempt_answers aa
-      ON aa.question_id = q.id
-     AND aa.attempt_id = $1
-
-    LEFT JOIN answers selected
-      ON selected.id = aa.answer_id
-
-    LEFT JOIN answers correct
-      ON correct.question_id = q.id
-     AND correct.is_correct = TRUE
-
-    WHERE q.exam_id = $2
-
-    ORDER BY q.sort_order ASC
-    `,
-          [attemptId, attempt.exam_id],
-        );
+      if (showAnswers) {
+        const reviewResult = await client.query(REVIEW_SQL, [
+          attemptId,
+          attempt.exam_id,
+        ]);
 
         reviewAnswers = reviewResult.rows;
       }
@@ -351,6 +360,7 @@ export default async function examAttemptRepository(fastify) {
         status: "submitted",
         attempt: updateResult.rows[0],
         show_result: attempt.show_result,
+        show_answers: showAnswers,
         reviewAnswers,
       };
     } catch (error) {
@@ -409,17 +419,63 @@ export default async function examAttemptRepository(fastify) {
           et.correct_answers,
           et.submitted_at,
           et.started_at,
+          et.expires_at,
           u.username,
           u.email
         FROM exam_attempts et
         LEFT JOIN users u
           ON et.user_id = u.id
          WHERE et.exam_id = $1
+         ORDER BY et.started_at DESC
       `,
       [examId],
     );
 
     return result.rows;
+  };
+
+  // ==========================================
+  // 4.2. Chi tiết một bài làm (dành cho Admin)
+  // ==========================================
+  const getAttemptDetailForAdmin = async (attemptId) => {
+    const attemptResult = await fastify.db.query(
+      `
+        SELECT id, exam_id, status, score, correct_answers, total_questions
+        FROM exam_attempts
+        WHERE id = $1
+      `,
+      [attemptId],
+    );
+
+    const attempt = attemptResult.rows[0];
+
+    if (!attempt) return null;
+
+    const answers = await fastify.db.query(REVIEW_SQL, [
+      attemptId,
+      attempt.exam_id,
+    ]);
+
+    return { attempt, answers: answers.rows };
+  };
+
+  // ==========================================
+  // 4.3. Số liệu tổng quan cho Dashboard
+  // ==========================================
+  const getAdminStats = async () => {
+    const result = await fastify.db.query(`
+      SELECT
+        (SELECT COUNT(*)::INTEGER FROM users) AS users,
+        (SELECT COUNT(*)::INTEGER FROM sectors) AS sectors,
+        (SELECT COUNT(*)::INTEGER FROM exams) AS exams,
+        (
+          SELECT COUNT(*)::INTEGER
+          FROM exam_attempts
+          WHERE status = 'submitted'
+        ) AS submitted_attempts
+    `);
+
+    return result.rows[0];
   };
 
   // ==========================================
@@ -430,6 +486,8 @@ export default async function examAttemptRepository(fastify) {
     getAttemptById,
     submitAttempt,
     getExamAttemptByUserId,
-    getAllExamAttemptByExamId
+    getAllExamAttemptByExamId,
+    getAttemptDetailForAdmin,
+    getAdminStats
   };
 }

@@ -3,6 +3,9 @@ export default async function attemptAnswerRoutes(fastify) {
   // API lưu câu trả lời
   fastify.post(
     '/api/exam-attempts/:attemptId/answers',
+    {
+      preHandler: fastify.authenticate,
+    },
     async (request, reply) => {
 
       try {
@@ -24,9 +27,8 @@ export default async function attemptAnswerRoutes(fastify) {
           });
         }
 
-        // 4. Tạm thời dùng userId = 1 để kiểm thử
-        // Sau này thay bằng request.user.id từ JWT
-        const userId = 1;
+        // 4. Lấy ID người dùng từ JWT
+        const userId = Number(request.user.id);
 
         // 5. Gọi Service
         const result =
